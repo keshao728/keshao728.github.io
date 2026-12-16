@@ -105,9 +105,10 @@ main .journey{display:none}
 @container(max-width:640px){
   .profile-app,.toolkit{display:flex;flex-direction:column}
   .id-panel,.toolkit aside{border-right:none;border-bottom:1px solid #ffffff21}
-  .id-panel{flex-direction:row;gap:8%;padding:6px 14px 26px}
-  .id-panel .object-view{max-width:170px;width:51%;margin:0}
-  .id-panel nav{flex-direction:column;align-items:stretch;gap:0}
+  .id-panel{flex-direction:column;gap:8px;padding:0 8px 12px}
+  .id-panel .object-view{max-width:320px;width:100%;margin:0}
+  .id-panel nav{justify-content:center;gap:12px}
+  .id-panel .badge span{color:#e5d8ff;bottom:0}
   .id-panel nav a{font-size:12px}
   .profile-content,.toolkit-detail{padding:20px;margin:0}
   .profile-content p,.toolkit-detail p{font-size:13px}

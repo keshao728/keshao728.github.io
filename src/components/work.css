@@ -1,6 +1,6 @@
 .explorer{height:100%;display:grid;grid-template-columns:clamp(185px,27%,250px) minmax(0,1fr);grid-template-rows:48px minmax(0,1fr);position:relative;--accent:#ffcc7b}
 .file-toolbar{display:flex;gap:8px;align-items:center;background:#211835;border-bottom:1px solid #ffffff21;padding:0 14px;grid-column:1/-1;color:#ddd3f2;font-size:12px}
-.file-toolbar button{font:22px Arial;width:30px;height:30px;border-radius:7px}
+.file-toolbar button{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:7px}
 .file-toolbar button:hover{background:#ffffff1a}
 .file-toolbar small{margin-left:auto;white-space:nowrap;font-size:12px}
 .file-toolbar select{display:none}
@@ -46,7 +46,7 @@
 .file-empty button{color:#ffcc7b;text-decoration:underline}
 @container(max-width:640px){
   .file-search input{width:100%;font-size:16px}
-  .file-toolbar button{width:28px}
+  .file-toolbar button{width:40px;height:40px;background:#ffffff0a}
   .file-toolbar{grid-column:1}
   .file-toolbar select{font-size:14px}
 }

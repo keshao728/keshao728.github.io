@@ -93,15 +93,32 @@
 [data-finish=fetch]~.cat-wand{display:none}
 [data-finish=fetch] .carried-wand{opacity:1;transform-origin:10px 13px;animation:toy-bob .32s steps(5) alternate infinite}
 @keyframes toy-bob{to{transform:rotate(14deg)}}
-[data-pose=bored] .tracking-eyes{transform-origin:10px 11px;transform:scaleY(.45)}
+[data-pose=bored] .tracking-eyes{transform-origin:10px 11px;animation:yawn-squint 2.6s ease both}
 [data-pose=bored] .plume{animation-duration:2.8s}
-[data-pose=bored] .hunter{transform-origin:10px 15px;animation:cat-look-away 2s ease-in-out both}
-[data-pose=bored] .cat-yawn{transform-origin:10px 13px;animation:cat-yawn 1.6s steps(5)}
-@keyframes cat-look-away{
-  40%{transform:translate(-3px,-1px) rotate(12deg)}
-  100%{transform:translate(-1px,2px) rotate(-5deg)}
+[data-pose=bored] .hunter{transform-origin:10px 15px;animation:cat-look-away 2.6s ease-in-out both}
+[data-pose=bored] .cat-yawn{transform-origin:10px 13px;animation:cat-yawn 2.6s ease-in-out}
+[data-pose=bored] .front{animation:yawn-stretch 2.6s ease-in-out}
+[data-pose=bored] .front.far{animation-delay:.12s}
+@keyframes yawn-stretch{
+  32%,62%{transform:translate(-1px,1px) rotate(26deg)}
 }
-@keyframes cat-yawn{25%,60%{opacity:1;transform:scale(1.3,1.7)}}
+@keyframes yawn-squint{
+  0%{transform:none}
+  26%,68%{transform:scaleY(.22)}
+  83%{transform:scaleY(.8)}
+  100%{transform:scaleY(.55)}
+}
+@keyframes cat-look-away{
+  13%{transform:translate(-3px,2px) rotate(-4deg)}
+  38%,54%{transform:translate(-4px,-1px) rotate(13deg)}
+  72%{transform:translate(-3px,2px) rotate(-6deg)}
+  100%{transform:translate(-1px,2px) rotate(-4deg)}
+}
+@keyframes cat-yawn{
+  0%,16%,70%,100%{opacity:0;transform:scale(.55,.05)}
+  21%,65%{opacity:1;transform:scale(.75,.32)}
+  39%,54%{opacity:1;transform:scale(1,1.15)}
+}
 @keyframes cat-breathe{50%{transform:scaleY(.91)}}
 @keyframes cat-dream{
   0%{transform:translateY(-2px)}
@@ -170,7 +187,7 @@
 .sitting[data-purr] .tail{animation-duration:1.15s}
 .biscuits .foreleg{transform-origin:1.5px 22px;animation:biscuit-press 1.15s ease-in-out infinite}
 .biscuits>g:last-child .foreleg{animation-delay:-.575s;--curl:-1px}
-.sitting[data-purr]:not([data-app]) .shoulders{animation:biscuit-rock 1.15s ease-in-out infinite}
+.sitting[data-purr=knead]:not([data-app]) .shoulders{animation:biscuit-rock 1.15s ease-in-out infinite}
 .sitting[data-purr][data-app] .cat-head{animation:cat-rub 1.1s ease-in-out 2}
 @keyframes biscuit-press{
   0%,50%,100%{transform:none}
@@ -256,3 +273,37 @@
 .listening .front-paws>g:last-child .foreleg{animation:cat-tap var(--beat) ease-in-out infinite}
 @keyframes cat-groove{28%{transform:translateY(1px) rotate(-4deg)}75%{transform:rotate(2deg)}}
 @keyframes cat-tap{68%{transform:translateY(-1px)}}
+.sitting .shoulders{transition:translate .22s,rotate .25s}
+.pixel-cat[data-curious] .shoulders{translate:var(--peek-x) var(--peek-y);rotate:var(--peek-tilt)}
+.pixel-cat[data-curious] .rest-face{translate:calc(var(--peek-x) * .45) 0}
+.sitting .rest-face{transition:translate .16s}
+
+/* Curl the near paw up to the chin, lick twice and sweep over the cheek. */
+.sitting[data-purr=wash] .foreleg{transform-origin:1.5px 17px}
+.sitting[data-purr=wash] .front-paws>g:first-child .foreleg{animation:wash-paw 2.3s ease-in-out}
+.sitting[data-purr=wash] .shoulders{animation:wash-cheek 2.3s ease-in-out}
+.lick{opacity:0;animation:cat-lick 2.3s steps(3)}
+@keyframes wash-paw{
+  0%,100%{transform:none}
+  16%,44%,78%{transform:translate(1px,1px) rotate(-155deg)}
+  57%,67%{transform:translate(-1px,-2px) rotate(-202deg) scaleY(1.22)}
+}
+@keyframes wash-cheek{
+  18%,39%{transform:translate(-1px,1.4px) rotate(-7deg)}
+  28%,48%{transform:translateY(.4px)}
+  61%,72%{transform:translate(-1px,.6px) rotate(-14deg)}
+}
+@keyframes cat-lick{14%,24%,33%,44%{opacity:0}18%,38%{opacity:1}}
+.sitting[data-purr=tickle] .tail{animation:tail-fluff 1.65s ease-out}
+.sitting[data-purr=tickle] .shoulders{animation:tail-check 1.85s ease-in-out}
+.surprise{opacity:0;animation:little-heart .82s ease-out}
+@keyframes tail-fluff{
+  9%{transform:rotate(-23deg) scale(1.23)}
+  22%,47%{transform:rotate(13deg) scale(1.18)}
+  34%,60%{transform:rotate(-14deg)}
+}
+@keyframes tail-check{
+  9%{transform:translateY(-1.5px)}
+  23%,55%{transform:translateX(2px) rotate(12deg)}
+  70%{transform:rotate(-4deg)}
+}

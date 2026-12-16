@@ -94,7 +94,7 @@ export default function Desktop({stack,minimized,focus,hide,go}){
           <button onClick={dismissMusic}>Not now</button>
         </div>
       </aside>}
-      <DesktopCat active={active} night={night} tune={tune?.started?tune:null} reaction={reaction}/>
+      <DesktopCat active={active} night={night} tune={tune?.audible?tune:null} reaction={reaction}/>
       <div className="workspace windows">
         {apps.map(app=><Window key={app.id} app={app} order={stack.indexOf(app.id)}
           contentProps={app.id==='music'?{setTune,controls}:app.id==='games'?{reactToGame}:undefined} front={active===app.id} minimized={minimized.includes(app.id)} focus={focus} hide={hide}/>)}

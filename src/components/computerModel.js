@@ -1,3 +1,4 @@
+import {makeConfetti} from './confetti'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 
@@ -107,15 +108,14 @@ export function makeComputer(group){
   const {pc,sprites,face}=build(group,screen.texture)
   face.material.transparent=true
   face.renderOrder=5
-  const pixels=Array.from({length:22},(_,i)=>{
-    const mesh=new T.Mesh(new T.BoxGeometry(.085,.085,.085),
-      new T.MeshBasicMaterial({color:[0xff90cb,0xffde77,0xa991ff,0x68eddd][i%4]}))
-    group.add(mesh)
-    return mesh
-  })
-  let last='',start=-10,mood=0
+  const confetti=makeConfetti(group)
+  let last='',mood=0,start=-10
   return {
-    click(){mood=(mood+1)%3;start=performance.now()/1000},
+    click(){
+      mood=(mood+1)%3
+      start=performance.now()/1000
+      confetti.launch(mood,start)
+    },
     update(t,x,y,approach,opening,still){
       const blink=!still && t%4.8<.14 && approach<.2
       if(last!==mood+String(blink)){
@@ -123,22 +123,13 @@ export function makeComputer(group){
         last=mood+String(blink)
       }
       const jump=still?0:Math.max(0,1-(t-start)*1.6)
+      confetti.update(t,still||approach>.2)
       const free=1-approach
       pc.rotation.set((.17+y*.31)*free,(-.43+x*.48)*free,(.085+.034*Math.sin(t)+jump*.24)*free)
       pc.position.y=(.09*Math.sin(t*1.6)+.32*Math.sin(jump*Math.PI))*free
       // Fade the face under the desktop without removing the monitor frame.
       face.material.color.setScalar(1-opening*.98)
       sprites.forEach(({group,y},i)=>group.position.y=y+.11*Math.sin(t*2+i))
-      pixels.forEach((pixel,i)=>{
-        pixel.visible=jump>0 && approach<.2
-        if(!pixel.visible)return
-        const progress=1-jump
-        const angle=i*2.4+start
-        const radius=1.4+progress*(1.5+i%4*.24)
-        pixel.position.set(Math.cos(angle)*radius,Math.sin(angle)*radius+.5-progress*progress,2)
-        pixel.rotation.set(angle,progress*8,progress*5)
-        pixel.scale.setScalar(Math.min(1,jump*3))
-      })
     }
   }
 }

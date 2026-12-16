@@ -70,7 +70,11 @@ function RunningCat({tune}){
           <path fill="white" d="M5 8h1v1H5zm8 0h1v1h-1z"/>
         </g>
         <path fill="#56304a" d="M9 12h2v1H9z"/>
-        <path className="cat-yawn" fill="#a95478" d="M9 13h3v2H9z"/>
+        <g className="cat-yawn">
+          <path fill="#ffe8ec" d="M7 13h6v4h-1v1H8v-1H7z"/>
+          <path fill="#693553" d="M8 13h4v3h-1v1H9v-1H8z"/>
+          <path fill="#ff96b5" d="M9 15h2v2H9z"/>
+        </g>
         <g className="carried-wand">
           <path stroke="#ffe0b7" strokeWidth="1" fill="none" d="M10 13Q6 12 3 17"/>
           <path stroke="#805bac" strokeWidth="2.5" d="M3 17L-7 23"/>
@@ -131,6 +135,48 @@ const responses={
   contact:['hello ♥','mail!'],about:['hi!','♥'],music:['♫','♪ ♪']
 }
 
+// Look toward nearby movement, then relax even if the pointer stays put.
+function useCuriosity(cat,awake){
+  useEffect(()=>{
+    if(!awake||matchMedia('(prefers-reduced-motion: reduce)').matches)return
+    const pet=cat.current,screen=pet.parentElement
+    let timer,frame,x,y
+    function relax(){
+      clearTimeout(timer)
+      delete pet.dataset.curious
+    }
+    function look(){
+      frame=0
+      if(pet.dataset.pose)return
+      const r=pet.getBoundingClientRect()
+      const dx=(x-r.left)/r.width-.38,dy=(y-r.top)/r.width-.33
+      const distance=Math.hypot(dx,dy)
+      if(distance>3.1)return relax()
+      const scale=1/Math.max(.55,distance)
+      pet.style.setProperty('--peek-x',dx*scale*1.3+'px')
+      pet.style.setProperty('--peek-y',dy*scale+'px')
+      pet.style.setProperty('--peek-tilt',dx*scale*7+'deg')
+      pet.dataset.curious=''
+      clearTimeout(timer)
+      timer=setTimeout(relax,1650)
+    }
+    function follow(e){
+      if(e.pointerType==='touch'||e.buttons)return
+      x=e.clientX
+      y=e.clientY
+      if(!frame)frame=requestAnimationFrame(look)
+    }
+    screen.addEventListener('pointermove',follow)
+    screen.addEventListener('pointerleave',relax)
+    return ()=>{
+      screen.removeEventListener('pointermove',follow)
+      screen.removeEventListener('pointerleave',relax)
+      cancelAnimationFrame(frame)
+      relax()
+    }
+  },[cat,awake])
+}
+
 export default function DesktopCat({active,night,tune,reaction}){
   const [pets,setPets]=useState(0)
   const [purring,purr]=useState(false)
@@ -146,7 +192,10 @@ export default function DesktopCat({active,night,tune,reaction}){
     const r=e.currentTarget.getBoundingClientRect()
     setOrigin(e.detail?{x:e.clientX,y:e.clientY}:{x:r.left+r.width/2,y:r.top+r.height/2})
   }
-  function petCat(){
+  const [tickled,tickle]=useState(false)
+  function petCat(e){
+    const rect=e.currentTarget.getBoundingClientRect()
+    tickle(!active&&!!e.detail&&e.clientX>rect.left+rect.width*.73)
     setPets(n=>n+1)
     purr(true)
   }
@@ -156,23 +205,37 @@ export default function DesktopCat({active,night,tune,reaction}){
     return ()=>clearTimeout(timer)
   },[pets,purring])
   const happy=purring&&!playing
+  const startled=happy&&tickled&&!active
+  const grooming=happy&&!tickled&&!active&&pets%3===2
+  const affection=startled?'tickle':grooming?'wash':happy?'knead':undefined
   const mood=active==='games'?reaction?.mood||'games':
     active&&active!=='music'?active:tune?.audible?'music':night||tune?'nap':'idle'
+  useCuriosity(cat,!playing&&!active&&!happy&&mood==='idle')
   return <>
   <button ref={cat} className={'pixel-cat'+(tune?.audible?' listening':'')} data-playing={playing||undefined} data-mood={playing?'cheer':mood} style={{'--beat':60/(tune?.bpm||74)+'s'}} aria-label="Pet the desktop cat" onClick={petCat}>
-    {pets>0&&(active||pets%3!==0)&&<span key={pets}>{(responses[mood]||responses.idle)[(pets-1)%2]}</span>}
+    {happy&&!grooming&&(startled||active||pets%3!==0)&&<span key={pets}>{startled?'mrrp?!':(responses[mood]||responses.idle)[(pets-1)%2]}</span>}
     {mood==='nap'&&!happy&&<i className="cat-zzz" aria-hidden="true">z Z</i>}
     {mood==='cheer'&&<i className="cat-stars" aria-hidden="true">✦ ★ ✦</i>}
     {tune?.audible&&<div className="cat-notes" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i></div>}
     <RunningCat tune={tune}/>
     <CuddlingCat tune={tune}/>
-    <svg className="sitting" data-app={active} data-purr={happy||undefined} viewBox="0 0 32 24" shapeRendering="crispEdges" aria-hidden="true">
+    <svg className="sitting" data-app={active} data-purr={affection} viewBox="0 0 32 24" shapeRendering="crispEdges" aria-hidden="true">
       <path fill="#171233" d="M2 22h28v2H2z"/>
       <path className="tail" fill="#e3c5ff" d="M20 20h6v-2h2v-5h-2v-2h4v2h1v6h-2v2h-2v1h-7z"/>
       <path fill="#c89ce9" d="M8 12h12v2h2v2h2v6H7V12z"/>
 
       <path fill="#ffe8ec" d="M7 13h10v6H7z"/>
-      {(!active||['about','work','music'].includes(active))&&<g className={happy&&!active?'biscuits':'front-paws'}>
+      <g className="shoulders">
+        <g className="cat-head">
+          <CatHead/>
+          {grooming&&<path className="lick" fill="#ff83a6" d="M10 13h2v3h-2z"/>}
+          <path className="rest-face" fill="#271838" d={startled?faces.idle:happy?faces.nap:faces[mood]||faces.idle}/>
+          {mood==='work'&&<path fill="#432f67" fillRule="evenodd" d="M5 8h6v5H5zm1 1v3h4V9zm7-1h6v5h-6zm1 1v3h4V9zm-3 0h2v1h-2z"/>}
+          {mood==='work'&&<path className="lens-glint" fill="white" d="M6 9h1v2H6zm8 0h1v2h-1z"/>}
+          {tune&&<Headphones/>}
+        </g>
+      </g>
+      {(!active||['about','work','music'].includes(active))&&<g className={affection==='knead'&&!active?'biscuits':'front-paws'}>
         {[7,14].map(x=><g key={x} transform={'translate('+x+' 0)'}>
           <g className="foreleg">
             <path fill="#ffe8ec" d="M0 16h3v5H0z"/>
@@ -180,16 +243,8 @@ export default function DesktopCat({active,night,tune,reaction}){
           </g>
         </g>)}
       </g>}
-      <g className="shoulders">
-        <g className="cat-head">
-          <CatHead/>
-          <path className="rest-face" fill="#271838" d={happy?faces.nap:faces[mood]||faces.idle}/>
-          {mood==='work'&&<path fill="#432f67" fillRule="evenodd" d="M5 8h6v5H5zm1 1v3h4V9zm7-1h6v5h-6zm1 1v3h4V9zm-3 0h2v1h-2z"/>}
-          {mood==='work'&&<path className="lens-glint" fill="white" d="M6 9h1v2H6zm8 0h1v2h-1z"/>}
-          {tune&&<Headphones/>}
-        </g>
-      </g>
-      {happy&&!active&&pets%3===0&&<g key={pets} className="love">
+      {startled&&<path key={pets} className="surprise" fill="#ffdc73" d="M23 0h2v5h-2zm0 6h2v2h-2z"/>}
+      {happy&&!startled&&!active&&pets%3===0&&<g key={pets} className="love">
           {[-1,0,1].map(i=><path key={i} style={{'--drift':i*10+'px'}} fill={i?'#ffa6cf':'#ff568e'} d="M10 1h2v1h1V1h2v3h-1v1h-1v1h-1V5h-1V4h-1z"/>)}
       </g>}
       {active==='music'&&<g className="cat-vinyl">

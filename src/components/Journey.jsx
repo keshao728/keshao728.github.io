@@ -96,9 +96,10 @@ export default function Journey(){
       if(value===undefined)return
       group.visible=true
       const turn=model.turn?.(value)??0
-      group.rotation.y=mix(group.rotation.y,turn+.24+x*.58,still?1:.15)
-      group.rotation.x=.09+y*.5
-      group.rotation.z=model.tilt+Math.sin(t*1.5)*.045
+      const phoneBadge=kind==='badge'&&node.closest('.window-body').clientWidth<=640
+      group.rotation.y=mix(group.rotation.y,turn+(phoneBadge?.045:.24+x*.58),still?1:.15)
+      group.rotation.x=phoneBadge?.02:.09+y*.5
+      group.rotation.z=phoneBadge?-.035:model.tilt+Math.sin(t*1.5)*.045
       root.position.y=Math.sin(t*1.9)*.085
       if(kind==='disk'){
         if(value.index!==diskIndex){diskIndex=value.index;diskTime=t}
@@ -107,7 +108,7 @@ export default function Journey(){
       model.update?.(value,t,still)
 
       camera.clearViewOffset()
-      camera.zoom=2*tangent*10.6/6.94
+      camera.zoom=2*tangent*10.6/(phoneBadge?6.12:6.94)
       camera.aspect=1
       camera.position.set(0,0,10.6)
       camera.updateProjectionMatrix()

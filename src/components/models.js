@@ -68,7 +68,7 @@ export function badge(root, refresh) {
     c.fillRect(0,0,768,910)
     if(img) c.drawImage(img,0,0,img.width,img.height*.83,0,0,768,637)
     type(c,'Kelly Shao',42,741,80)
-    type(c,'ENGINEERING  /  DESIGN',45,824,36,'#65489d','monospace')
+    type(c,'ENGINEERING  /  DESIGN',45,830,52,'#65489d','monospace')
     type(c,'✦',631,750,92,'#8e59ec')
   })
   portrait.onload=()=>{front.update(portrait);refresh()}
@@ -77,10 +77,10 @@ export function badge(root, refresh) {
     c.fillStyle='#251840'
     c.fillRect(0,0,768,910)
     type(c,'✦   KELLY SHAO',52,106,51,'#e5d5ff','monospace')
-    type(c,'Design detail',52,269,60,'white')
-    type(c,'A useful empty state.',52,349,46,'#ceb0ff')
-    type(c,'Daily tools',52,505,60,'white')
-    type(c,'SolidJS + TypeScript',52,584,46,'#ceb0ff')
+    type(c,'Design detail',52,269,72,'white')
+    type(c,'A useful empty state.',52,357,63,'#ceb0ff')
+    type(c,'Daily tools',52,505,72,'white')
+    type(c,'SolidJS + TypeScript',52,593,63,'#ceb0ff')
     for(let x=53;x<708;x+=13) {
       c.fillStyle='#d6bafa'
       c.fillRect(x,715,3+x%9,112)

@@ -49,8 +49,12 @@ export default function Work({front}){
   },[front,preview])
   return <section id="work" className="explorer" aria-label="Project browser">
     <div className="file-toolbar" inert={behindPreview}>
-      <button disabled={matches.length<2} onClick={()=>choose(cursor-1)} aria-label="Previous project">←</button>
-      <button disabled={matches.length<2} onClick={()=>choose(cursor+1)} aria-label="Next project">→</button>
+      {[-1,1].map(step=><button key={step} disabled={matches.length<2} onClick={()=>choose(cursor+step)}
+        aria-label={step<0?'Previous project':'Next project'}>
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path transform={step<0?'rotate(180 10 10)':undefined} d="M3 10h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </button>)}
       <span>Projects{matches.length?' / '+label(project):''}</span>
       <select disabled={!matches.length} aria-label="Choose a project" value={cursor} onChange={e=>choose(Number(e.target.value))}>
         {matches.map((id,i)=><option key={id} value={i}>{label(recentWork[id])}</option>)}
