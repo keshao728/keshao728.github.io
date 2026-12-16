@@ -184,7 +184,7 @@ export default function DesktopCat({active,night,tune,reaction}){
       {happy&&!active&&pets%3===0&&<g key={pets} className="love">
           {[-1,0,1].map(i=><path key={i} style={{'--drift':i*10+'px'}} fill={i?'#ffa6cf':'#ff568e'} d="M10 1h2v1h1V1h2v3h-1v1h-1v1h-1V5h-1V4h-1z"/>)}
       </g>}
-      {active==='music'&&<g className="vinyl">
+      {active==='music'&&<g className="cat-vinyl">
         <circle cx="23" cy="18" r="5" fill="#302043"/>
         <circle cx="23" cy="18" r="2" fill="#ff90b8"/>
         <path fill="#abfbea" d="M20 16h1v-1h2v1h-1v1h-2zm4 3h2v1h-1v1h-2v-1h1z"/>

@@ -234,9 +234,9 @@
 }
 
 /* Music — let the record settle, then follow playback. */
-.vinyl{transform-origin:23px 18px;animation:record-in .65s ease-out}
+.cat-vinyl{transform-origin:23px 18px;animation:record-in .65s ease-out}
 @keyframes record-in{from{transform:translateX(5px) rotate(75deg);opacity:0}}
-.listening .vinyl{animation:record-spin calc(var(--beat) * 4) steps(24) infinite}
+.listening .cat-vinyl{animation:record-spin calc(var(--beat) * 4) steps(24) infinite}
 @keyframes record-spin{to{transform:rotate(360deg)}}
 .listening .sitting:not([data-purr]):is([data-app=music],:not([data-app])) .cat-head{animation:cat-groove var(--beat) ease-in-out infinite}
 .listening .front-paws>g:last-child .foreleg{animation:cat-tap var(--beat) ease-in-out infinite}
