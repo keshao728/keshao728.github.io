@@ -64,6 +64,11 @@ function createPlayer(report,volume){
     const buffer=context.createBuffer(2,data.channels[0].length,rate)
     data.channels.forEach((samples,i)=>buffer.copyToChannel(samples,i))
     buffers.set(data.index,buffer)
+    // Keep the current song and one other stereo buffer on mobile.
+    if(buffers.size>2){
+      const oldest=[...buffers.keys()].find(id=>id!==index)
+      buffers.delete(oldest)
+    }
     pending.delete(data.index)
     if(data.index===index&&playing&&!source)load()
   }
@@ -99,6 +104,15 @@ export default function Music({isOpen,setTune,controls}){
   const [volume,setVolume]=useState(.26)
   const {index,position,playing,loading,error}=status
   const track=tracks[index]
+  const queue=useRef(null)
+  useEffect(()=>{
+    if(!isOpen)return
+    const list=queue.current
+    const row=list.children[index]
+    const bottom=row.offsetTop+row.offsetHeight
+    if(row.offsetTop<list.scrollTop)list.scrollTop=row.offsetTop
+    else if(bottom>list.scrollTop+list.clientHeight)list.scrollTop=bottom-list.clientHeight
+  },[index,isOpen])
   useEffect(()=>{
     setTune(isOpen&&player.current?{
       title:track.title,playing,audible:playing&&!loading&&!error,bpm:track.bpm
@@ -159,9 +173,11 @@ export default function Music({isOpen,setTune,controls}){
     </div>
     <div className="queue" role="group" aria-label="Playlist">
       <h3>Playlist <small>{tracks.length} tracks</small></h3>
+      <div className="track-list" ref={queue}>
       {tracks.map((item,i)=><button key={item.title} aria-pressed={i===index} onClick={()=>choose(i)}>
-        <span style={{'--track':item.color}}>{index===i&&playing?'♫':'0'+(i+1)}</span>{item.title}<time>{time(duration(item))}</time>
+        <span style={{'--track':item.color}}>{index===i&&playing?'♫':String(i+1).padStart(2,'0')}</span>{item.title}<time>{time(duration(item))}</time>
       </button>)}
+      </div>
     </div>
     </div>
   </section>

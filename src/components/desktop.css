@@ -178,8 +178,10 @@
 .pixel-cat[data-mood=games] .tail{animation-duration:1s}
 .pixel-cat[data-mood=cheer] svg{animation:cat-hop .5s steps(4) 3}
 .pixel-cat[data-mood=oops] svg{animation:cat-tilt .75s steps(3) 2}
-.cat-paw{transform-origin:7px 20px;animation:cat-wave .55s steps(3) 4}
-@keyframes cat-wave{50%{transform:rotate(-52deg) translate(-2px)}}
+.cat-paw{transform-origin:10px 16px;animation:cat-wave 1.85s .15s steps(8) both}
+.pixel-cat[data-mood=about] .sitting:not([data-purr]) .cat-head{transform-origin:12px 15px;animation:hello-tilt 1.85s .15s steps(6) both}
+@keyframes cat-wave{0%,100%{transform:rotate(0)}20%,48%,76%{transform:rotate(107deg)}34%,62%{transform:rotate(73deg)}}
+@keyframes hello-tilt{25%,70%{transform:rotate(7deg) translateY(-1px)}}
 @keyframes cat-hop{50%{transform:translateY(-9px)}}
 @keyframes cat-tilt{50%{transform:rotate(-9deg)}}
 @keyframes cat-doze{50%{transform:translateY(-8px);opacity:.4}}

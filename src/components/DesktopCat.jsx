@@ -133,7 +133,7 @@ export default function DesktopCat({active,night,tune,reaction}){
       <path fill="#171233" d="M2 22h28v2H2z"/>
       <path className="tail" fill="#e3c5ff" d="M20 20h6v-2h2v-5h-2v-2h4v2h1v6h-2v2h-2v1h-7z"/>
       <path fill="#c89ce9" d="M8 12h12v2h2v2h2v6H7V12z"/>
-      <path fill="#ffe8ec" d="M8 13h8v7h2v2h-4v-3h-3v3H7v-2h1z"/>
+      <path fill="#ffe8ec" d={active==='about'?'M8 13h8v7h2v2h-4v-3H8z':'M8 13h8v7h2v2h-4v-3h-3v3H7v-2h1z'}/>
       <g className="cat-head">
       <path fill="#ffe8ec" d="M4 3h2v1h2v2h2V5h4v1h2V4h2V3h2v5h1v6h-2v2H5v-2H3V8h1z"/>
       <path fill="#fb8db2" d="M5 5h1v1h1v1H5zm14 0h-1v1h-1v1h2zM5 12h3v1H5zm11 0h3v1h-3z"/>
@@ -163,7 +163,11 @@ export default function DesktopCat({active,night,tune,reaction}){
         <path fill="#ffe3e6" d="M6 16h12v1h-2v1h-2v1h-4v-1H8v-1H6z"/>
         <path fill="#d84b84" d="M10 18h1v1h1v-1h1v2h-1v1h-1v-1h-1z"/>
       </g>}
-      {active==='about'&&<path className="cat-paw" fill="#ffdfed" d="M3 15h4v5H4v-1H2v-3h1z"/>}
+      {active==='about'&&<g className="cat-paw">
+        <path fill="#d79bc8" d="M7 16h5v6H6v-5h1z"/>
+        <path fill="#fff0f1" d="M8 15h3v6H7v-4h1z"/>
+        <path fill="#ff92b5" d="M8 18h2v1H8zm-1 2h1v1H7zm3 0h1v1h-1z"/>
+      </g>}
     </svg>
   </button>
   {!active&&pets>0&&<button className="wand-toggle" title={playing?'Put wand away':'Play with the cat'} aria-label={playing?'Put wand away':'Play with the cat'} onClick={toggleWand}>

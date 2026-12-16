@@ -45,13 +45,9 @@ export default function Desktop({stack,minimized,focus,hide,go}){
   const [tune,setTune]=useState(null)
   const controlLabel=tune?.playing?'Pause':'Resume'
   const controls=useRef(null)
-  const [offerMusic,offer]=useState(()=>{
-    try{return !sessionStorage.getItem('kellyOS.musicPrompt')}catch{return true}
-  })
-  function dismissMusic(){
-    offer(false)
-    try{sessionStorage.setItem('kellyOS.musicPrompt','seen')}catch{/* Tab memory only */}
-  }
+  // Refresh restores the invitation, never playback.
+  const [offerMusic,offer]=useState(true)
+  function dismissMusic(){offer(false)}
   const musicOpen=stack.includes('music')||minimized.includes('music')
   useEffect(()=>{
     if(musicOpen&&offerMusic)dismissMusic()
