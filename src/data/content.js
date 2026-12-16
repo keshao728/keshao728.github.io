@@ -11,8 +11,11 @@ export const profile = {
     'Builder of delightful interfaces',
   ],
   email: 'kellyshao728@gmail.com',
-  about:
-    "I'm a frontend engineer and UI/UX designer at MagicDoor, where I've spent 3+ years crafting the interfaces of a cloud property-management platform - from polished, tenant-facing portals to the internal tooling and CMS that power them. My sweet spot is the place where design meets code: turning ambiguous product ideas into clean, fast, accessible UIs with SolidJS, React, TypeScript and TailwindCSS. I care deeply about the details that make software feel effortless - the micro-interactions, the loading states, the empty screens nobody else thinks about.",
+  about: {
+    intro: 'I’m happiest taking an idea from a rough sketch to something you can click, drag, and play with.',
+    work: 'I helped build an editor that lets our team publish new pages on their own. My favorite part? A quick copy change no longer needs an engineering ticket.',
+    personal: 'I built this portfolio to feel like I’d pulled up a chair for you and handed you the mouse. Make yourself at home.',
+  },
   // Quick stats for the about counters
   stats: [
     { value: 3, suffix: '+', label: 'Years at MagicDoor' },

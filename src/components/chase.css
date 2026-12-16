@@ -45,3 +45,34 @@
 [data-pose=swat][data-caught] .caught{animation:little-heart .31s ease-out}
 @keyframes land{0%{transform:scale(1.1,.72)}60%{transform:scale(.98,1.08)}}
 @keyframes little-heart{from{opacity:1;transform:translateY(-1px)}to{opacity:0;transform:translateY(-10px)}}
+
+/* The held toy is drawn between the paws so the back feet can kick over it. */
+.pixel-cat:not([data-pose=hold]) .cuddling,
+.pixel-cat[data-pose=hold] .runner,
+.pixel-cat[data-pose=hold]~.cat-wand{display:none}
+.pixel-cat[data-pose] svg.cuddling{overflow:visible;animation:none}
+.cuddling .roll{transform-origin:16px 20px;animation:roll-over .32s steps(6) both}
+.cuddling .nibble{transform-origin:12px 12px;animation:nibble 2.4s steps(3) .3s infinite backwards}
+.cuddling .kick{transform-origin:24px 16px;animation:bunny-kick 2.4s steps(4) .38s infinite}
+.cuddling .kick.far{animation-delay:.52s}
+.cuddling .gripped-toy{transform-origin:13px 11px;animation:tug 2.4s steps(3) .38s infinite}
+.cuddling .plume{transform-origin:24px 18px;animation:tail-flick 1s steps(6) infinite alternate}
+[data-pose=release] .stride-body{animation:stand-up .15s steps(4)}
+@keyframes roll-over{
+  from{transform:translate(-6px,1px) rotate(-22deg) scaleY(.65)}
+  65%{transform:translate(-3px,-2px) rotate(8deg)}
+  to{transform:translate(-4px,0)}
+}
+@keyframes nibble{
+  0%,18%,34%,55%,100%{transform:translate(-5px,4px) rotate(-34deg) scale(.83)}
+  9%,26%,46%{transform:translate(-4px,3px) rotate(-48deg) scale(.83)}
+}
+@keyframes bunny-kick{
+  0%,12%,24%,36%,48%,100%{transform:rotate(24deg)}
+  6%,18%,30%,42%{transform:rotate(-32deg)}
+}
+@keyframes tug{
+  0%,12%,24%,36%,48%,100%{transform:rotate(0)}
+  6%,18%,30%,42%{transform:rotate(-18deg)}
+}
+@keyframes stand-up{from{transform:scaleY(.62)}to{transform:scaleY(1)}}

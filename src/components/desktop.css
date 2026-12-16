@@ -75,6 +75,7 @@
 .pixel-cat{position:absolute;bottom:var(--cat-bottom);right:var(--cat-right);width:var(--cat-size);filter:drop-shadow(2px 4px 0 #110b2e99)}
 .wand-toggle{position:absolute;right:calc(var(--cat-right) + var(--cat-size) + 6px);bottom:var(--cat-bottom);height:44px;min-width:44px;background:#221837ed;border:2px solid #dac5ff;border-radius:14px;color:white;padding:4px;z-index:10}
 .wand-toggle svg{width:32px}
+.pixel-cat[data-playing]+.wand-toggle{right:50%;transform:translateX(50%);bottom:auto;top:55px;padding-inline:13px}
 .cat-wand{position:absolute;top:-36px;left:-12px;width:54px;pointer-events:none;z-index:9;filter:drop-shadow(2px 2px #341c52)}
 .pixel-cat[data-pose]{pointer-events:none;z-index:10}
 .screen:has(.cat-wand){touch-action:none;user-select:none}

@@ -1,29 +1,8 @@
 import {useState} from 'react'
+import ExternalLink from './ExternalLink'
 import ObjectView from './ObjectView'
 import PixelIcon from './PixelIcon'
 import {profile,socials} from '../data/content'
-
-function MagicDoorLink(){
-  const [visible,show]=useState(false)
-  function reveal(e){
-    const link=e.currentTarget
-    const bounds=link.closest('.window-body').getBoundingClientRect()
-    const r=link.getBoundingClientRect()
-    const center=r.left+r.width/2
-    const shift=Math.max(bounds.left+90-center,Math.min(0,bounds.right-90-center))
-    link.style.setProperty('--shift',shift+'px')
-    show(true)
-  }
-  return <a className="company-link" href="https://www.magicdoor.com/" target="_blank" rel="noopener noreferrer"
-    aria-label="MagicDoor" aria-describedby="company-tip" onFocus={reveal} onBlur={()=>show(false)}
-    onMouseEnter={reveal} onMouseLeave={()=>show(false)}
-    onKeyDown={e=>{
-      if(e.key==='Escape'&&visible){e.preventDefault();show(false)}
-    }}>
-    MagicDoor <span aria-hidden="true">↗</span>
-    <span role="tooltip" id="company-tip" data-visible={visible}>Opens in a new tab</span>
-  </a>
-}
 
 export default function About(){
   const [back,flip]=useState(false)
@@ -40,8 +19,9 @@ export default function About(){
       <div className="app-caption">User profile</div>
       <h2>{profile.name}</h2>
       <div className="user-role">{profile.tagline}</div>
-      <p>Hi, I’m Kelly! I design interfaces and write the code behind them. At <MagicDoorLink/>, I build tools for property managers and the people who live in the homes they manage.</p>
-      <p>I love working through the small moments. What should someone see before they add their first property? How can we make paying rent feel simple on a phone?</p>
+      <p>{profile.about.intro}</p>
+      <p>At <ExternalLink href="https://www.magicdoor.com/">MagicDoor</ExternalLink>, {profile.about.work}</p>
+      <p>{profile.about.personal}</p>
       <dl className="user-stats">{profile.stats.slice(0,3).map(stat=>
         <div key={stat.label}><dt>{stat.label}</dt><dd>{stat.value}{stat.suffix}</dd></div>)}</dl>
       <nav className="profile-links" aria-label="More about Kelly">

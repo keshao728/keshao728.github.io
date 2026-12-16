@@ -1,4 +1,5 @@
 import {useState,useEffect,useRef} from 'react'
+import ExternalLink from './ExternalLink'
 import ObjectView from './ObjectView'
 import {recentWork} from '../data/content'
 import './work.css'
@@ -92,7 +93,7 @@ export default function Work({front}){
         <h2>{project.title.replace(' - ',' · ')}</h2>
         <p>{project.description}</p>
         <ul>{project.tools.split(', ').map(tool=><li key={tool}>{tool}</li>)}</ul>
-        {project.links?.map(link=><a key={link.href} href={link.href} target="_blank" rel="noreferrer">Visit site ↗</a>)}
+        {project.links?.map(link=><ExternalLink key={link.href} href={link.href}>Visit site</ExternalLink>)}
       </article>
     </div>
     {preview&&showImage&&<div className="file-preview">

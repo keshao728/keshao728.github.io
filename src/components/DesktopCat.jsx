@@ -15,6 +15,35 @@ function Wand(){
   </svg>
 }
 
+function CuddlingCat({tune}){
+  return <svg className="cuddling" viewBox="0 0 32 24" shapeRendering="crispEdges" aria-hidden="true">
+    <g className="roll">
+      <path className="plume" fill="#e3c5ff" d="M23 18h7v-2h3v-5h3v6h-2v2h-3v2h-8z"/>
+      <path fill="#c89ce9" d="M6 13h18v-2h3v2h2v7h-3v2H9v-2H6z"/>
+      <path fill="#ffe6ea" d="M8 13h15v2h2v4H12v-1H8z"/>
+      <path className="kick far" fill="#cfa6ec" d="M22 16v-5h-3V6h-4V3h7v5h4v8z"/>
+      <g className="nibble">
+        <path fill="#ffe8ec" d="M4 3h2v1h2v2h2V5h4v1h2V4h2V3h2v5h1v6h-2v2H5v-2H3V8h1z"/>
+        <path fill="#fb8db2" d="M5 5h1v1h1v1H5zm14 0h-1v1h-1v1h2zM4 12h3v1H4zm12 0h3v1h-3z"/>
+        <path fill="#291638" d={faces.nap}/>
+        {tune&&<Headphones/>}
+      </g>
+      <g className="gripped-toy">
+        <path stroke="#ffe4c2" fill="none" d="M14 12Q13 2 3 2"/>
+        <path stroke="#e6bcff" strokeWidth="2" d="M3 2L-10 11"/>
+        <path fill="#ff77ad" d="M13 11h5v2h4v3h-6v-2h-3z"/>
+        <path fill="#94ffe3" d="M13 11V9h5V7h4v4h-4v1z"/>
+        <path fill="#ffe28c" d="M12 10h3v3h-3z"/>
+      </g>
+      <path fill="#fff4ed" d="M10 16h2v-4h4v5h-2v2h-4z"/>
+      <g className="kick">
+        <path fill="#edcfff" d="M22 19v-5h-2v-4h-3V6h6v3h2v4h2v5z"/>
+        <path fill="#ff98bd" d="M18 7h2v2h-2z"/>
+      </g>
+    </g>
+  </svg>
+}
+
 function RunningCat({tune}){
   return <svg className="runner" viewBox="0 0 32 24" shapeRendering="crispEdges" aria-hidden="true">
     <g className="stride-body">
@@ -62,12 +91,17 @@ const responses={
 
 export default function DesktopCat({active,night,tune,reaction}){
   const [pets,setPets]=useState(0)
-  const [play,setPlay]=useState(false)
+  const [origin,setOrigin]=useState(null)
   const cat=useRef(null),wand=useRef(null)
-  const playing=play&&!active
-  useEffect(()=>{if(active)setPlay(false)},[active])
-  const stopPlay=useCallback(()=>setPlay(false),[])
-  useChase(cat,wand,playing,stopPlay)
+  const playing=!!origin&&!active
+  const stopPlay=useCallback(()=>setOrigin(null),[])
+  useEffect(()=>{if(active)stopPlay()},[active,stopPlay])
+  useChase(cat,wand,active?null:origin,stopPlay)
+  function toggleWand(e){
+    if(playing)return stopPlay()
+    const r=e.currentTarget.getBoundingClientRect()
+    setOrigin(e.detail?{x:e.clientX,y:e.clientY}:{x:r.left+r.width/2,y:r.top+r.height/2})
+  }
   function petCat(){setPets(n=>n+1)}
   const mood=active==='games'?reaction?.mood||'games':
     active&&active!=='music'?active:tune?.audible?'music':night||tune?'nap':'idle'
@@ -78,6 +112,7 @@ export default function DesktopCat({active,night,tune,reaction}){
     {mood==='cheer'&&<i className="cat-stars" aria-hidden="true">✦ ★ ✦</i>}
     {tune?.audible&&<div className="cat-notes" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i></div>}
     <RunningCat tune={tune}/>
+    <CuddlingCat tune={tune}/>
     <svg className="sitting" viewBox="0 0 32 24" shapeRendering="crispEdges" aria-hidden="true">
       <path fill="#171233" d="M2 22h28v2H2z"/>
       <path className="tail" fill="#e3c5ff" d="M20 20h6v-2h2v-5h-2v-2h4v2h1v6h-2v2h-2v1h-7z"/>
@@ -105,9 +140,9 @@ export default function DesktopCat({active,night,tune,reaction}){
       {active==='about'&&<path className="cat-paw" fill="#ffdfed" d="M3 15h4v5H4v-1H2v-3h1z"/>}
     </svg>
   </button>
-  {!active&&pets>0&&<button className="wand-toggle" title={playing?'Put wand away':'Play with the cat'} aria-label={playing?'Put wand away':'Play with the cat'} onClick={()=>setPlay(!playing)}>
+  {!active&&pets>0&&<button className="wand-toggle" title={playing?'Put wand away':'Play with the cat'} aria-label={playing?'Put wand away':'Play with the cat'} onClick={toggleWand}>
     {playing?'Done ×':<Wand/>}
   </button>}
-  {playing&&<div className="cat-wand" ref={wand}><Wand/></div>}
+  {playing&&<div className="cat-wand" ref={wand} style={{translate:origin.x+'px '+origin.y+'px'}}><Wand/></div>}
   </>
 }

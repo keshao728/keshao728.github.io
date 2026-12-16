@@ -3,10 +3,11 @@ import {useEffect,useRef} from 'react'
 const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 
 // Travel relative to the seated position so the same gait can bring her home.
-export default function useChase(cat,wand,playing,stop){
+export default function useChase(cat,wand,origin,stop){
   const position=useRef({x:0,y:0})
   useEffect(()=>{
     const pet=cat.current,toy=wand.current,screen=pet.parentElement
+    const playing=!!origin
     const pos=position.current
     if(!playing&&!pos.x&&!pos.y){
       delete pet.dataset.pose
@@ -32,22 +33,22 @@ export default function useChase(cat,wand,playing,stop){
       }
       clearTimeout(followUp)
       if(followCatch){
-        // One curious second tap if the player holds the feather still.
+        // Wait for the player to tug the toy away before grabbing it.
         followUp=setTimeout(()=>{
           if(phase==='watch'){
-            pose('bat',performance.now())
+            pose('hold',performance.now())
             request()
           }
-        },740)
+        },460)
       }
     }
     function request(){
       if(!frame)frame=requestAnimationFrame(advance)
     }
-    function place(left,top){
+    function place(left,top,initial=false){
       const x=clamp(left,size*.8,width-size*.8)
-      const y=clamp(top,105,height-135)
-      if(!reduced){
+      const y=clamp(top,105,height-100)
+      if(!initial&&!reduced){
         toy.style.rotate=clamp((tx+homeX-x)*.6,-25,25)+'deg'
         clearTimeout(settle)
         settle=setTimeout(()=>{toy.style.rotate='0deg'},120)
@@ -79,6 +80,12 @@ export default function useChase(cat,wand,playing,stop){
           pet.toggleAttribute('data-caught',Math.hypot(tx-jump.targetX,ty-jump.targetY)<size*.42)
           pose('swat',now)
         }
+      }else if(phase==='hold'){
+        // Ignore finger jitter. A deliberate pull releases the feather.
+        if(Math.hypot(tx-lastBatX,ty-lastBatY)<size*.14)return
+        pose('release',now)
+      }else if(phase==='release'){
+        if(age>150)pose('watch',now)
       }else if(phase==='swat'||phase==='bat'){
         if(age>310)pose('watch',now)
       }else if(phase==='watch'){
@@ -136,7 +143,7 @@ export default function useChase(cat,wand,playing,stop){
     }
     pose(phase,since)
     if(playing){
-      place(width/2,height/2)
+      place(origin.x,origin.y,true)
       screen.addEventListener('pointermove',move)
       screen.addEventListener('pointerdown',move)
       window.addEventListener('keydown',key)
@@ -153,5 +160,5 @@ export default function useChase(cat,wand,playing,stop){
       window.removeEventListener('scroll',stop)
       window.removeEventListener('resize',stop)
     }
-  },[playing,cat,wand,stop])
+  },[origin,cat,wand,stop])
 }
