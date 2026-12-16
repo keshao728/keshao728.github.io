@@ -1,0 +1,9 @@
+{
+  "name": "kelly-arcade",
+  "main": "worker.js",
+  "compatibility_date": "2025-06-01",
+  "workers_dev": true,
+  "d1_databases": [
+    { "binding": "DB", "database_name": "kelly-arcade", "database_id": "REPLACE_WITH_DATABASE_ID" }
+  ]
+}

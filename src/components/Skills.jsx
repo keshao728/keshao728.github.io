@@ -1,34 +1,29 @@
-import { skills } from '../data/content'
-import Reveal from './Reveal'
-import SpotlightCard from './SpotlightCard'
+import {useState} from 'react'
+import ObjectView from './ObjectView'
 
-export default function Skills() {
-  return (
-    <section id="service" className="grid-bg relative py-20 lg:py-28">
-      {/* subtle radial glow backdrop */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(139,92,246,0.12),transparent_60%)]" />
-      <div className="container relative">
-        <Reveal className="mb-12 text-center">
-          <p className="mono-label mb-4">my stack</p>
-          <h2 className="section-title">Skills</h2>
-          <p className="mt-3 text-gray-400">More skills listed on my resume!</p>
-        </Reveal>
-
-        <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
-          {skills.map((skill, i) => (
-            <Reveal key={skill.name} delay={(i % 5) * 60}>
-              <SpotlightCard className="neon-card group flex h-full flex-col items-center gap-3 overflow-hidden p-6 hover:-translate-y-1">
-                <i
-                  className={`${skill.icon} relative text-4xl text-gray-400 transition-colors group-hover:text-brand-light`}
-                />
-                <h4 className="relative text-sm font-medium text-gray-200">
-                  {skill.name}
-                </h4>
-              </SpotlightCard>
-            </Reveal>
-          ))}
+const groups=[
+  ['Frontend','I build responsive interfaces, from a tenant’s first login to dashboards for managing properties.',['SolidJS','React','Three.js','TypeScript','JavaScript','SolidStart','Astro','Redux','jQuery']],
+  ['Design','I take a flow from the first wireframe to the last loading, error and empty state.',['Figma','UI/UX','Tailwind CSS','HTML','CSS','Responsive design']],
+  ['Backend','I connect product interfaces to the services that handle the data behind them.',['Python','Flask','Express','SQLAlchemy','Sequelize']],
+  ['Data & tools','I work with relational data and keep development environments consistent.',['Postgres','MySQL','SQLite','Docker']],
+]
+export default function Skills(){
+  const [active,set]=useState(0)
+  const [,description,tools]=groups[active]
+  return <section id="service" className="chapter">
+    <div className="orbit-wrap spread">
+      <div className="story">
+        <p className="kicker">02 / Skills</p>
+        <h2>My toolkit<span>.</span></h2>
+        <div className="filters">{groups.map(([name],i)=>
+          <button key={name} aria-pressed={active===i} onClick={()=>set(i)}>{name}</button>)}</div>
+        <div aria-live="polite" className="tool-list">
+          <p>{description}</p>
+          <ul>{tools.map(tool=><li key={tool}>{tool}</li>)}</ul>
         </div>
       </div>
-    </section>
-  )
+      <ObjectView kind="keys" value={active} action={()=>set((active+1)%groups.length)}
+        label="Show next skill category" hint="Tap to switch"/>
+    </div>
+  </section>
 }

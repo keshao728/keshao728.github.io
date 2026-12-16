@@ -35,6 +35,8 @@ jobs:
         run: npm ci
 
       - name: Build
+        env:
+          VITE_ARCADE_URL: ${{ vars.VITE_ARCADE_URL }}
         run: npm run build # outputs to dist/
 
       - name: Upload Pages artifact

@@ -1,0 +1,29 @@
+.os-window[data-app=music]:not(.expanded){width:min(455px,96%);height:min(498px,96%)}
+.music-player{padding:24px 6%;margin:auto;max-width:600px;background:radial-gradient(ellipse at top left,#58347866, transparent 65%);color:#ede5ff}
+.now-playing,.transport,.range-row,.queue button{display:flex;align-items:center}
+.now-playing{gap:7%;margin-bottom:19px}
+.vinyl{width:40%;aspect-ratio:1;position:relative;display:grid;place-items:center;border-radius:50%;background:conic-gradient(transparent,#cab1ff44,transparent 25%,transparent 50%,#cab1ff44,transparent 75%),repeating-radial-gradient(#171221 0 3px,#363043 4px,#0b0812 5px);box-shadow:0 6px 12px #080516aa,0 0 0 3px #181023}
+.vinyl b{display:grid;place-items:center;border-radius:100%;width:42%;height:42%;font-size:28px;background:var(--vinyl);color:#301a4b}
+.spinning{animation:record 5s linear infinite}
+@keyframes record{to{transform:rotate(360deg)}}
+.tune{flex:1}
+.tune p,.range-row{font-size:12px;color:#c5b8d9}
+.tune p{color:var(--vinyl);text-transform:uppercase;letter-spacing:.12em}
+.tune h2{font:600 22px/1.2 Poppins,sans-serif;letter-spacing:-.04em;margin:6px 0}
+.tune>div{font-size:12px}
+.transport{gap:12px;margin-top:14px}
+.transport button{min-width:28px;min-height:38px}
+.transport .play{background:var(--vinyl);color:#1b102f;border-radius:50%;width:44px;height:44px;font:bold 18px Arial}
+.range-row{gap:12px;margin:13px 0}
+.range-row input{width:100%;min-width:0;accent-color:var(--vinyl);cursor:pointer}
+.range-row i{margin-left:auto}
+.range-row i+input{width:26%}
+.queue{margin-top:18px;border-top:1px solid #ffffff21;padding-top:12px}
+.queue button{width:100%;padding:11px 12px;gap:14px;font-size:13px;border-radius:8px}
+.queue button[aria-pressed=true]{background:#ffffff11;color:var(--vinyl)}
+.queue time{margin-left:auto}
+.queue button:hover{background:#ffffff18}
+.dock [data-launch=music] .pixel-icon{transition:transform .3s}
+.screen:has(.spinning) .dock [data-launch=music] .pixel-icon{animation:bob .95s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px) rotate(12deg)}}
+@media(max-width:390px){.tune h2{font-size:18px}.range-row{font-size:11px;gap:7px}.transport{gap:6px}}

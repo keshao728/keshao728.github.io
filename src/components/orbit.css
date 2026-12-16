@@ -1,0 +1,80 @@
+#home {
+  background: radial-gradient(ellipse 44% 48% at 74% 52%, #44217855, transparent),
+    linear-gradient(180deg,transparent 18%,#26144544 77%,transparent);
+  min-height: max(700px,100svh);
+  position:relative;
+  overflow:clip;
+  display:flex;
+  align-items:center;
+  color:#faf8ff;
+}
+.orbit-wrap {width:min(86%,1360px);margin-inline:auto;position:relative}
+.sky,.floor {position:absolute;inset:0;pointer-events:none}
+.sky i {position:absolute;background:#e3d5ff;width:2px;height:2px;border-radius:50%}
+.sky i:nth-child(9n) {width:12px;height:12px;clip-path:polygon(50% 0,61% 38%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 38%);animation:twinkle 4s infinite}
+@keyframes twinkle {50%{transform:scale(.4)}}
+.floor {
+  top:68%;perspective:280px;mask-image:linear-gradient(transparent 4%,black 65%,transparent 100%);
+}
+.floor:before {
+  content:'';position:absolute;inset:-40% -100% -10%;
+  background-image:linear-gradient(#9473fc40 1px,transparent 1px),linear-gradient(90deg,#9473fc40 1px,transparent 1px);
+  background-size:84px 56px;transform:rotateX(63deg);transform-origin:center 70%;
+}
+.orbit-nav {display:flex;align-items:center;justify-content:space-between;height:94px}
+.wordmark {display:flex;gap:12px;align-items:center;font-size:21px;font-weight:600;color:white;letter-spacing:-.05em}
+
+.orbit-nav nav a {color:#c4bed3;font-size:15px;position:relative}
+.orbit-nav nav a:hover,.orbit-nav nav [aria-current],.hero-bottom a:hover {color:#c5a7ff}
+.orbit-nav nav [aria-current]:after {content:'';position:absolute;bottom:-11px;left:48%;width:5px;height:5px;background:#b299ff;border-radius:50%}
+.resume,.actions a {border:1px solid #ffffff47;border-radius:99px;display:inline-flex;align-items:center;gap:14px;font-size:15px;font-weight:500;height:54px;padding:0 26px;transition:.2s}
+.resume {height:43px;padding:0 20px;color:white;font-size:14px}
+.resume span,.actions span {font:22px Arial}
+.intro {display:flex;align-items:center;margin-block:100px}
+.copy {position:relative;z-index:1;pointer-events:none}
+.copy a {pointer-events:auto}
+.greeting {color:#c1a5ff;font:500 clamp(17px,1.55vw,25px) 'JetBrains Mono',monospace;display:flex;align-items:center;gap:12px}
+.greeting span {font:1.45em Arial}
+#home h1 {font-size:min(8.1vw,128px);font-weight:600;letter-spacing:-.065em;line-height:1.16;margin:12px 0 16px -.05em}
+#home h1 span,.role span {color:#b292ff}
+.role {font-size:min(1.86vw,29px);letter-spacing:-.035em;color:#d9d5e7}
+.actions {display:flex;gap:16px;margin-top:42px}
+.actions a:first-child {background:#bc9aff;border-color:transparent;color:#130c23}
+.actions a:hover,.resume:hover {transform:translateY(-3px);background:#e2d3ff;color:#140d22}
+.stage {position:absolute;width:min(55%,80svh);right:-4%;aspect-ratio:1;display:grid;place-items:center}
+.machine {width:100%;aspect-ratio:1;border-radius:50%;display:block;position:relative}
+.machine canvas {position:absolute;inset:0}
+.machine.fallback {width:65%;object-fit:cover}
+.hint {position:absolute;right:19%;top:86%;transform:rotate(-9deg);font:italic 18px Georgia;color:#c6afea;pointer-events:none}
+.hint svg {position:absolute;right:108%;bottom:50%}
+.stage:has(.fallback) .hint {display:none}
+.hero-bottom {position:absolute;bottom:40px;left:0;right:0;display:flex;align-items:center;justify-content:space-between;color:#c4bad8}
+.hero-bottom div {display:flex;gap:24px;font-size:21px}
+.scroll-link {font:12px 'JetBrains Mono',monospace;display:flex;align-items:center;gap:12px}
+.scroll-link span {border:1px solid #ffffff42;border-radius:100%;padding:6px 10px;font:17px Arial}
+@media(max-width:1023px){
+  .resume {margin-left:auto;margin-right:14px}
+  .actions a {padding:0 17px;font-size:14px;height:48px;gap:9px}
+  .orbit-nav {height:76px}
+}
+@media(max-width:800px){
+  #home {min-height:100svh}
+  .intro {flex-direction:column;text-align:center;margin-block:100px 76px}
+  .stage {position:relative;width:min(110%,440px,49svh);right:auto}
+  .hint {font-size:16px;right:13%}
+  .greeting,.actions {justify-content:center}
+  #home h1 {font-size:min(14vw,80px);margin:6px 0 10px}
+  .role {font-size:min(4.65vw,22px)}
+  .actions {margin-top:24px;gap:10px}
+  .actions a {padding:0 13px;font-size:13px;gap:7px}
+  .hero-bottom {bottom:24px;justify-content:center}
+  .scroll-link {display:none}
+  .wordmark {font-size:17px;gap:7px}
+
+  .resume {padding:0 12px;height:38px;font-size:12px;gap:5px}
+  #home {background:radial-gradient(ellipse 76% 31% at 50% 69%,#321b5944,transparent)}
+}
+@media(prefers-reduced-motion:reduce){
+  html {scroll-behavior:auto}
+  .sky i:nth-child(9n){animation:none}
+}
