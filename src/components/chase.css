@@ -6,9 +6,12 @@
 .runner .stride-body{transform-origin:16px 23px}
 .runner .front{transform-origin:10px 16px}
 .runner .back{transform-origin:23px 16px}
-.runner .caught{opacity:0}
-.cat-wand .feathers{transform-origin:13px 28px;animation:tail-flick .32s ease-in-out infinite alternate}
-.cat-wand{transform-origin:13px 36px;transition:rotate .16s ease-out}
+.runner :is(.caught,.missed){opacity:0}
+.tracking-eyes{transform:translateY(var(--look-y,0))}
+.cat-wand .feathers{transform-origin:13px 28px;animation:feather-sway .8s ease-in-out infinite alternate}
+.cat-wand{transform-origin:13px 36px}
+.cat-wand svg{overflow:visible}
+@keyframes feather-sway{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
 [data-pose=bat] .front:not(.far){animation:bat .27s steps(5)}
 [data-pose=bat] .hunter{animation:peek .27s steps(4)}
 @keyframes bat{40%{transform:rotate(116deg)}75%{transform:rotate(70deg)}}
@@ -43,6 +46,9 @@
 [data-pose=swat] .front:not(.far){transform:rotate(106deg)}
 [data-pose=swat] .stride-body{animation:land .24s steps(5)}
 [data-pose=swat][data-caught] .caught{animation:little-heart .31s ease-out}
+[data-pose=swat]:not([data-caught]) .missed{animation:little-heart .31s ease-out}
+[data-pose=swat]:not([data-caught]) .hunter{animation:double-take .31s steps(5);transform-origin:10px 13px}
+@keyframes double-take{40%{transform:translate(-3px,-2px) rotate(-12deg)}80%{transform:translate(-3px,1px) rotate(6deg)}}
 @keyframes land{0%{transform:scale(1.1,.72)}60%{transform:scale(.98,1.08)}}
 @keyframes little-heart{from{opacity:1;transform:translateY(-1px)}to{opacity:0;transform:translateY(-10px)}}
 
@@ -76,3 +82,31 @@
   6%,18%,30%,42%{transform:rotate(-18deg)}
 }
 @keyframes stand-up{from{transform:scaleY(.62)}to{transform:scaleY(1)}}
+
+/* A few bursts of kicking, then a nap with the toy still tucked in. */
+.cuddling :is(.nibble,.kick,.gripped-toy){animation-iteration-count:3;animation-fill-mode:both}
+.cuddling .plume{animation-iteration-count:8;animation-fill-mode:forwards}
+.cuddling .breathing{transform-origin:16px 22px;animation:cat-breathe 2.6s steps(5) 7.8s infinite}
+.cuddling .snooze{opacity:0;animation:cat-dream 2.6s steps(12) 7.8s infinite}
+@keyframes cat-breathe{50%{transform:scaleY(.91)}}
+@keyframes cat-dream{
+  0%{transform:translateY(-2px)}
+  24%,72%{opacity:1}
+  100%{transform:translate(4px,-12px)}
+}
+
+.sitting[data-purr]{overflow:visible}
+.sitting[data-purr] .cat-head{transform-origin:12px 15px;animation:nuzzle .68s steps(6) 2}
+.sitting[data-purr] .tail{animation-duration:.52s}
+.biscuits>path{animation:knead .52s steps(4) 2}
+.biscuits>path:nth-child(2){animation-delay:.26s}
+.love path{opacity:0;animation:pet-heart 1.05s steps(12) both}
+.love path:nth-child(2){animation-delay:.23s}
+.love path:last-child{animation-delay:.12s}
+@keyframes nuzzle{30%{transform:translateY(-1px) rotate(-10deg)}75%{transform:rotate(7deg)}}
+@keyframes knead{50%{transform:translateY(2px)}}
+@keyframes pet-heart{
+  0%{transform:translateY(2px)}
+  18%,65%{opacity:1}
+  100%{transform:translate(var(--drift),-12px)}
+}

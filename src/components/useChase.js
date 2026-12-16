@@ -20,7 +20,22 @@ export default function useChase(cat,wand,origin,stop){
     const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
     const width=screen.clientWidth,height=screen.clientHeight
     let tx=0,ty=0,dir=1,vx=0,vy=0,stride=0,frame,last=0
-    let lastBatX=0,lastBatY=0,followUp,settle
+    let lastBatX=0,lastBatY=0,followUp
+    const cord=toy?.querySelector('.cord'),lure=toy?.querySelector('.lure')
+    const facing=origin?.x<homeX?-1:1
+    let anchorX=0,anchorY=0,swing=0,spin=0
+    // The loose end trails the hand. Aim the cat at the feather, not the stick.
+    function swingFeather(dt){
+      if(!toy||reduced)return
+      spin+=(-230*swing-14*spin)*dt
+      swing=clamp(swing+spin*dt,-1.05,1.05)
+      if(Math.abs(swing)<.003&&Math.abs(spin)<.04)swing=spin=0
+      const x=22*Math.sin(swing),y=22*(Math.cos(swing)-1)
+      cord.setAttribute('d','M13 6 Q'+(16+x*.4)+' '+(17+y*.4)+' '+(13+x)+' '+(28+y))
+      lure.setAttribute('transform','translate('+x+' '+y+') rotate('+(-swing*48)+' 13 28)')
+      tx=anchorX+x*facing*54/48
+      ty=anchorY+y*54/48
+    }
     let phase=playing?'stalk':'run',since=performance.now(),jump
     function pose(next,now){
       const followCatch=phase==='swat'&&next==='watch'&&pet.hasAttribute('data-caught')
@@ -30,6 +45,10 @@ export default function useChase(cat,wand,origin,stop){
       if(next==='swat'||next==='bat'){
         lastBatX=tx
         lastBatY=ty
+      }
+      if(next==='hold'){
+        lastBatX=anchorX
+        lastBatY=anchorY
       }
       clearTimeout(followUp)
       if(followCatch){
@@ -48,22 +67,21 @@ export default function useChase(cat,wand,origin,stop){
     function place(left,top,initial=false){
       const x=clamp(left,size*.8,width-size*.8)
       const y=clamp(top,105,height-100)
-      if(!initial&&!reduced){
-        toy.style.rotate=clamp((tx+homeX-x)*.6,-25,25)+'deg'
-        clearTimeout(settle)
-        settle=setTimeout(()=>{toy.style.rotate='0deg'},120)
-      }
+      if(!initial&&!reduced)spin=clamp(spin+(anchorX+homeX-x)*facing*.13,-19,19)
+      toy.style.scale=facing+' 1'
       toy.style.translate=x+'px '+y+'px'
-      tx=x-homeX
-      ty=y-homeY
+      tx=anchorX=x-homeX
+      ty=anchorY=y-homeY
       request()
     }
     function advance(now){
       frame=0
       const dt=Math.min(.04,(now-last)/1000)
       last=now
+      swingFeather(dt)
       const age=now-since
       const dx=tx-pos.x,dy=ty-pos.y,distance=Math.hypot(dx,dy)
+      if(playing&&!reduced)pet.style.setProperty('--look-y',clamp(dy/size,-1,1)+'px')
       let lift=0
       if(reduced){
         pos.x=tx
@@ -82,7 +100,7 @@ export default function useChase(cat,wand,origin,stop){
         }
       }else if(phase==='hold'){
         // Ignore finger jitter. A deliberate pull releases the feather.
-        if(Math.hypot(tx-lastBatX,ty-lastBatY)<size*.14)return
+        if(Math.hypot(anchorX-lastBatX,anchorY-lastBatY)<size*.14)return
         pose('release',now)
       }else if(phase==='release'){
         if(age>150)pose('watch',now)
@@ -90,7 +108,10 @@ export default function useChase(cat,wand,origin,stop){
         if(age>310)pose('watch',now)
       }else if(phase==='watch'){
         if(distance<size*.65){
-          if(Math.hypot(tx-lastBatX,ty-lastBatY)<size*.2)return
+          if(Math.hypot(tx-lastBatX,ty-lastBatY)<size*.2){
+            if(spin||swing)request()
+            return
+          }
           if(Math.abs(dx)>size*.09)dir=dx>0?-1:1
           pose('bat',now)
         }else pose('stalk',now)
@@ -126,7 +147,6 @@ export default function useChase(cat,wand,origin,stop){
         pet.style.transform=''
         return
       }
-      if(toy)toy.style.scale=dir===1?'-1 1':'1 1'
       pet.style.transform='translate('+Math.round(pos.x)+'px,'+Math.round(pos.y-lift)+'px) scaleX('+dir+')'
       if(!reduced)request()
     }
@@ -138,8 +158,8 @@ export default function useChase(cat,wand,origin,stop){
       if(e.key==='Escape')stop()
       if(!e.key.startsWith('Arrow'))return
       e.preventDefault()
-      place(tx+homeX+({ArrowLeft:-60,ArrowRight:60}[e.key]||0),
-        ty+homeY+({ArrowUp:-60,ArrowDown:60}[e.key]||0))
+      place(anchorX+homeX+({ArrowLeft:-60,ArrowRight:60}[e.key]||0),
+        anchorY+homeY+({ArrowUp:-60,ArrowDown:60}[e.key]||0))
     }
     pose(phase,since)
     if(playing){
@@ -152,7 +172,6 @@ export default function useChase(cat,wand,origin,stop){
     }else request()
     return ()=>{
       clearTimeout(followUp)
-      clearTimeout(settle)
       cancelAnimationFrame(frame)
       screen.removeEventListener('pointermove',move)
       screen.removeEventListener('pointerdown',move)

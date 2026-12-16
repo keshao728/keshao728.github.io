@@ -4,19 +4,21 @@ import {useCallback,useEffect,useRef,useState} from 'react'
 
 function Wand(){
   return <svg aria-hidden="true" viewBox="0 0 48 48">
-    <path d="M9 34Q24 18 13 6" fill="none" stroke="#fff1d0" strokeWidth="2"/>
+    <path className="cord" d="M13 28Q19 18 13 6" fill="none" stroke="#fff1d0" strokeWidth="1.5"/>
     <path d="M13 6L43 36" stroke="#332149" strokeWidth="6"/>
     <path d="M13 6L43 36" stroke="#e2bbff" strokeWidth="3"/>
-    <g className="feathers">
+    <g className="lure"><g className="feathers">
     <path d="M12 28Q-2 31 5 46L16 36Z" fill="#ff76ad"/>
     <path d="M12 28Q25 30 21 44L12 36Z" fill="#94ffe3"/>
     <circle cx="13" cy="28" r="4" fill="#ffdc74"/>
-    </g>
+    </g></g>
   </svg>
 }
 
 function CuddlingCat({tune}){
   return <svg className="cuddling" viewBox="0 0 32 24" shapeRendering="crispEdges" aria-hidden="true">
+    <path className="snooze" fill="#ffe7a4" d="M7 4h4v1h-1v1H9v1h2v1H7V7h1V6h1V5H7zM13 -3h6v2h-1v1h-1v1h-1v1h3v2h-6V2h1V1h1V0h1v-1h-3z"/>
+    <g className="breathing">
     <g className="roll">
       <path className="plume" fill="#e3c5ff" d="M23 18h7v-2h3v-5h3v6h-2v2h-3v2h-8z"/>
       <path fill="#c89ce9" d="M6 13h18v-2h3v2h2v7h-3v2H9v-2H6z"/>
@@ -40,7 +42,7 @@ function CuddlingCat({tune}){
         <path fill="#edcfff" d="M22 19v-5h-2v-4h-3V6h6v3h2v4h2v5z"/>
         <path fill="#ff98bd" d="M18 7h2v2h-2z"/>
       </g>
-    </g>
+    </g></g>
   </svg>
 }
 
@@ -57,12 +59,16 @@ function RunningCat({tune}){
       <g className="hunter">
         <path fill="#ffe8ec" d="M4 3h2v1h2v2h2V5h4v1h2V4h2V3h2v5h1v6h-2v2H5v-2H3V8h1z"/>
         <path fill="#fb8db2" d="M5 5h1v1h1v1H5zm14 0h-1v1h-1v1h2zM4 12h3v1H4zm11 0h3v1h-3z"/>
-        <path fill="#271838" d="M5 8h3v4H5zm8 0h3v4h-3zm-4 4h2v1H9z"/>
-        <path fill="white" d="M5 8h1v1H5zm8 0h1v1h-1z"/>
+        <g className="tracking-eyes">
+          <path fill="#271838" d="M5 8h3v4H5zm8 0h3v4h-3z"/>
+          <path fill="white" d="M5 8h1v1H5zm8 0h1v1h-1z"/>
+        </g>
+        <path fill="#56304a" d="M9 12h2v1H9z"/>
         {tune&&<Headphones/>}
       </g>
     </g>
     <path className="caught" fill="#ff96ba" d="M5 0h2v1h1V0h2v3H9v1H8v1H7V4H6V3H5z"/>
+    <path className="missed" fill="#ffe89a" d="M5 -6h2v5H5zm0 6h2v2H5zm4-5h2v4H9zm0 5h2v2H9z"/>
   </svg>
 }
 
@@ -80,7 +86,7 @@ function Headphones(){
 const faces={
   idle:'M7 9h2v3H7zm8 0h2v3h-2zm-4 3h2v1h-2z',
   nap:'M6 11h4v1H6zm8 0h4v1h-4zm-3 1h2v1h-2z',
-  cheer:'M6 11V9h1V8h2v1h1v2H9v-1H7v1zm8 0V9h1V8h2v1h1v2h-1v-1h-2v1zm-4 1h4v1h-1v1h-2v-1h-1z',
+  cheer:'M6 10h1v1h2v-1h1v1H9v1H7v-1H6zm8 0h1v1h2v-1h1v1h-1v1h-2v-1h-1zm-3 2h2v1h-2z',
   oops:'M6 9h1v1h2v1H6zm12 0h-1v1h-2v1h3zm-7 3h2v2h-2z'
 }
 const responses={
@@ -91,6 +97,7 @@ const responses={
 
 export default function DesktopCat({active,night,tune,reaction}){
   const [pets,setPets]=useState(0)
+  const [purring,purr]=useState(false)
   const [origin,setOrigin]=useState(null)
   const cat=useRef(null),wand=useRef(null)
   const playing=!!origin&&!active
@@ -102,26 +109,45 @@ export default function DesktopCat({active,night,tune,reaction}){
     const r=e.currentTarget.getBoundingClientRect()
     setOrigin(e.detail?{x:e.clientX,y:e.clientY}:{x:r.left+r.width/2,y:r.top+r.height/2})
   }
-  function petCat(){setPets(n=>n+1)}
+  function petCat(){
+    setPets(n=>n+1)
+    purr(true)
+  }
+  useEffect(()=>{
+    if(!purring)return
+    const timer=setTimeout(()=>purr(false),1450)
+    return ()=>clearTimeout(timer)
+  },[pets,purring])
+  const happy=purring&&!playing
   const mood=active==='games'?reaction?.mood||'games':
     active&&active!=='music'?active:tune?.audible?'music':night||tune?'nap':'idle'
   return <>
   <button ref={cat} className={'pixel-cat'+(tune?.audible?' listening':'')} data-playing={playing||undefined} data-mood={playing?'cheer':mood} style={{'--beat':60/(tune?.bpm||74)+'s'}} aria-label="Pet the desktop cat" onClick={petCat}>
-    {pets>0&&<span key={pets}>{(responses[mood]||responses.idle)[(pets-1)%2]}</span>}
-    {mood==='nap'&&<i className="cat-zzz" aria-hidden="true">z Z</i>}
+    {pets>0&&(active||pets%3!==0)&&<span key={pets}>{(responses[mood]||responses.idle)[(pets-1)%2]}</span>}
+    {mood==='nap'&&!happy&&<i className="cat-zzz" aria-hidden="true">z Z</i>}
     {mood==='cheer'&&<i className="cat-stars" aria-hidden="true">✦ ★ ✦</i>}
     {tune?.audible&&<div className="cat-notes" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i></div>}
     <RunningCat tune={tune}/>
     <CuddlingCat tune={tune}/>
-    <svg className="sitting" viewBox="0 0 32 24" shapeRendering="crispEdges" aria-hidden="true">
+    <svg className="sitting" data-purr={happy||undefined} viewBox="0 0 32 24" shapeRendering="crispEdges" aria-hidden="true">
       <path fill="#171233" d="M2 22h28v2H2z"/>
       <path className="tail" fill="#e3c5ff" d="M20 20h6v-2h2v-5h-2v-2h4v2h1v6h-2v2h-2v1h-7z"/>
       <path fill="#c89ce9" d="M8 12h12v2h2v2h2v6H7V12z"/>
-      <path fill="#ffe8ec" d="M4 3h2v1h2v2h2V5h4v1h2V4h2V3h2v5h1v6h-2v2h-3v4h2v2h-4v-3h-3v3H7v-2h1v-4H5v-2H3V8h1z"/>
+      <path fill="#ffe8ec" d="M8 13h8v7h2v2h-4v-3h-3v3H7v-2h1z"/>
+      <g className="cat-head">
+      <path fill="#ffe8ec" d="M4 3h2v1h2v2h2V5h4v1h2V4h2V3h2v5h1v6h-2v2H5v-2H3V8h1z"/>
       <path fill="#fb8db2" d="M5 5h1v1h1v1H5zm14 0h-1v1h-1v1h2zM5 12h3v1H5zm11 0h3v1h-3z"/>
-      <path fill="#271838" d={playing?faces.cheer:faces[mood]||faces.idle}/>
+      <path fill="#271838" d={happy?faces.nap:faces[mood]||faces.idle}/>
       {mood==='work'&&<path fill="#432f67" fillRule="evenodd" d="M5 8h6v5H5zm1 1v3h4V9zm7-1h6v5h-6zm1 1v3h4V9zm-3 0h2v1h-2z"/>}
       {tune&&<Headphones/>}
+      </g>
+      {happy&&!active&&<g key={pets} className="biscuits">
+        <path fill="#fff4f0" d="M6 17h5v5H5v-3h1z"/>
+        <path fill="#fff4f0" d="M14 17h4v2h1v3h-5z"/>
+        {pets%3===0&&<g className="love">
+          {[-1,0,1].map(i=><path key={i} style={{'--drift':i*10+'px'}} fill={i?'#ffa6cf':'#ff568e'} d="M10 1h2v1h1V1h2v3h-1v1h-1v1h-1V5h-1V4h-1z"/>)}
+        </g>}
+      </g>}
       {active==='games'&&<g>
         <path fill="#3f3064" d="M5 17h13v1h1v5h-4v-2H8v2H4v-5h1z"/>
         <path fill="#87fbe1" d="M7 18h1v1h1v1H8v1H7v-1H6v-1h1z"/>

@@ -13,7 +13,7 @@ export const profile = {
   email: 'kellyshao728@gmail.com',
   about: {
     intro: 'I’m happiest taking an idea from a rough sketch to something you can click, drag, and play with.',
-    work: 'I helped build an editor that lets our team publish new pages on their own. My favorite part? A quick copy change no longer needs an engineering ticket.',
+    work: 'as its first full-time employee and helped build our property management platform from the ground up. Today I lead a team of engineers and still design and code the tools tenants and property managers use every day.',
     personal: 'I built this portfolio to feel like I’d pulled up a chair for you and handed you the mouse. Make yourself at home.',
   },
   // Quick stats for the about counters

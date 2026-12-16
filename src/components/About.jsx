@@ -20,7 +20,7 @@ export default function About(){
       <h2>{profile.name}</h2>
       <div className="user-role">{profile.tagline}</div>
       <p>{profile.about.intro}</p>
-      <p>At <ExternalLink href="https://www.magicdoor.com/">MagicDoor</ExternalLink>, {profile.about.work}</p>
+      <p>I joined <ExternalLink href="https://www.magicdoor.com/">MagicDoor</ExternalLink> {profile.about.work}</p>
       <p>{profile.about.personal}</p>
       <dl className="user-stats">{profile.stats.slice(0,3).map(stat=>
         <div key={stat.label}><dt>{stat.label}</dt><dd>{stat.value}{stat.suffix}</dd></div>)}</dl>
