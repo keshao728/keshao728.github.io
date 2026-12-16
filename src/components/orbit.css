@@ -78,3 +78,7 @@
   html {scroll-behavior:auto}
   .sky i:nth-child(9n){animation:none}
 }
+@media(max-width:365px){
+  .actions a{white-space:nowrap;font-size:12px;gap:4px;padding:0 10px}
+  .actions span{font-size:17px}
+}

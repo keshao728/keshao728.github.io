@@ -100,8 +100,10 @@ export default function Music({isOpen,setTune,controls}){
   const {index,position,playing,loading,error}=status
   const track=tracks[index]
   useEffect(()=>{
-    setTune(isOpen&&playing&&!loading?track.title:null)
-  },[setTune,isOpen,playing,loading,track])
+    setTune(isOpen&&player.current?{
+      title:track.title,playing,audible:playing&&!loading&&!error,bpm:track.bpm
+    }:null)
+  },[setTune,isOpen,playing,loading,error,track])
   useEffect(()=>{
     if(!isOpen){report(initial);return}
     return ()=>{
@@ -125,6 +127,7 @@ export default function Music({isOpen,setTune,controls}){
     else report({index:next,position:at,playing:false})
   }
   return <section id="music" className="music-player" style={{'--vinyl':track.color}}>
+    <div className="player-layout">
     <div className="now-playing">
       <div className={'vinyl'+(playing&&!loading?' spinning':'')} aria-hidden="true"><b>✦</b></div>
       <div className="tune">
@@ -138,13 +141,14 @@ export default function Music({isOpen,setTune,controls}){
         </div>
       </div>
     </div>
+    <div className="radio-controls">
     <div className="range-row">
       <span>{time(position)}</span>
       <input type="range" aria-label="Seek" min="0" step=".1" max={duration(track)} value={position} onChange={e=>choose(index,Math.min(+e.target.value,duration(track)-.05))}/>
       <span>{time(duration(track))}</span>
     </div>
     <div className="range-row">
-      <span role="status">{error||(loading?'Making beats…':playing?'Now playing':position?'Paused':'Press Play to listen')}</span>
+      <span role="status">{error||(loading?'Making beats…':playing?'Now playing':player.current?'Paused':'Press Play to listen')}</span>
       <i aria-hidden="true" className={'fa-solid '+(volume?'fa-volume-low':'fa-volume-xmark')}/>
       <input aria-label="Volume" type="range" min="0" max="1" step=".01" value={volume} onChange={e=>{
         const v=+e.target.value
@@ -152,10 +156,13 @@ export default function Music({isOpen,setTune,controls}){
         player.current?.volume(v)
       }}/>
     </div>
-    <div className="queue">
+    </div>
+    <div className="queue" role="group" aria-label="Playlist">
+      <h3>Playlist <small>{tracks.length} tracks</small></h3>
       {tracks.map((item,i)=><button key={item.title} aria-pressed={i===index} onClick={()=>choose(i)}>
-        <span>{index===i&&playing?'♫':'0'+(i+1)}</span>{item.title}<time>{time(duration(item))}</time>
+        <span style={{'--track':item.color}}>{index===i&&playing?'♫':'0'+(i+1)}</span>{item.title}<time>{time(duration(item))}</time>
       </button>)}
+    </div>
     </div>
   </section>
 }

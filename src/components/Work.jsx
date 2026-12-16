@@ -9,6 +9,15 @@ function label(project){
 
 export default function Work({front}){
   const [index,setIndex]=useState(0)
+  const [query,search]=useState('')
+  const detail=useRef(null)
+  const matches=recentWork.map((item,i)=>i).filter(i=>{
+    const item=recentWork[i]
+    return (item.title+' '+item.tools).toLowerCase().includes(query.trim().toLowerCase())
+  })
+  const current=matches.includes(index)?index:matches[0]??index
+  const cursor=matches.indexOf(current)
+  useEffect(()=>{if(detail.current)detail.current.scrollTop=0},[current])
   const [preview,setPreview]=useState(false)
   const expand=useRef(null)
   const back=useRef(null)
@@ -20,11 +29,11 @@ export default function Work({front}){
     setPreview(false)
     requestAnimationFrame(()=>expand.current?.focus({preventScroll:true}))
   }
-  const project=recentWork[index]
+  const project=recentWork[current]
   const showImage=Boolean(project.image)
   function choose(i){
     setPreview(false)
-    setIndex((i+recentWork.length)%recentWork.length)
+    if(matches.length)setIndex(matches[(i+matches.length)%matches.length])
   }
   useEffect(()=>{
     if(!front||!preview)return
@@ -39,26 +48,39 @@ export default function Work({front}){
   },[front,preview])
   return <section id="work" className="explorer" aria-label="Project browser">
     <div className="file-toolbar" inert={behindPreview}>
-      <button onClick={()=>choose(index-1)} aria-label="Previous project">←</button>
-      <button onClick={()=>choose(index+1)} aria-label="Next project">→</button>
-      <span>Projects / {label(project)}</span>
-      <select aria-label="Choose a project" value={index} onChange={e=>choose(Number(e.target.value))}>
-        {recentWork.map((item,i)=><option key={item.title} value={i}>{label(item)}</option>)}
+      <button disabled={matches.length<2} onClick={()=>choose(cursor-1)} aria-label="Previous project">←</button>
+      <button disabled={matches.length<2} onClick={()=>choose(cursor+1)} aria-label="Next project">→</button>
+      <span>Projects{matches.length?' / '+label(project):''}</span>
+      <select disabled={!matches.length} aria-label="Choose a project" value={cursor} onChange={e=>choose(Number(e.target.value))}>
+        {matches.map((id,i)=><option key={id} value={i}>{label(recentWork[id])}</option>)}
       </select>
-      <small>{index+1} / {recentWork.length}</small>
+      <label className="file-search"><i aria-hidden="true" className="fa-solid fa-magnifying-glass"/>
+        <input type="search" aria-label="Search projects and tools" placeholder="Find project or tool" value={query}
+          onKeyDown={e=>{if(e.key==='Escape'&&query){e.preventDefault();search('')}}}
+          onChange={e=>search(e.target.value)}/>
+      </label>
+      <small>{cursor+1} / {matches.length}</small>
     </div>
     <nav inert={behindPreview} aria-label="Project files" className="file-list">
-      {recentWork.map((item,i)=><div key={item.title}>
-        {(i===0||i===6)&&<h3>{i===0?'MagicDoor':'Independent work'}</h3>}
-        <button aria-pressed={index===i} onClick={()=>choose(i)}>
-          <i aria-hidden="true" className={item.placeholderIcon||'fa-solid fa-globe'}/>{label(item)}
-        </button>
-      </div>)}
+      {matches.map((id,i)=>{
+        const item=recentWork[id]
+        const group=item.title.startsWith('MagicDoor')?'MagicDoor':'Independent work'
+        const first=i===0||recentWork[matches[i-1]].title.startsWith('MagicDoor')!==item.title.startsWith('MagicDoor')
+        return <div key={item.title}>
+          {first&&<h3>{group}</h3>}
+          <button aria-pressed={current===id} onClick={()=>choose(i)}>
+            <i aria-hidden="true" className={item.placeholderIcon||'fa-solid fa-globe'}/>{label(item)}
+          </button>
+        </div>
+      })}
     </nav>
-    <div className="file-detail" inert={behindPreview}>
+    {!matches.length&&<div className="file-empty"><p role="status">No matching projects</p>
+      <button onClick={()=>search('')}>Clear search</button>
+    </div>}
+    <div ref={detail} className="file-detail" hidden={!matches.length} inert={behindPreview}>
       <div className="file-art">
         <div hidden={showImage}>
-          <ObjectView kind="disk" value={{index,title:project.title}} action={()=>choose(index+1)}
+          <ObjectView kind="disk" value={{index:current,title:project.title}} action={()=>choose(cursor+1)}
             label="Load next project" hint="Swap disk"/>
         </div>
         {showImage&&<button ref={expand} className="file-image" onClick={()=>setPreview(true)} aria-label="Expand preview">

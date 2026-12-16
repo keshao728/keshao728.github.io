@@ -3,16 +3,27 @@ import { profile } from '../data/content'
 
 // Email chip with a mailto link + a copy-to-clipboard button that confirms
 // with a green "Copied" state. Reused in About and Contact.
-export default function CopyEmail() {
+export default function CopyEmail({compact}) {
   const [copied, setCopied] = useState(false)
+  const [failed, setFailed] = useState(false)
 
-  function copy() {
-    navigator.clipboard?.writeText(profile.email).then(() => {
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(profile.email)
       setCopied(true)
-      setTimeout(() => setCopied(false), 1800)
-    })
+    } catch {
+      setFailed(true)
+    }
+    setTimeout(() => { setCopied(false); setFailed(false) }, 2200)
   }
 
+  if(compact)return <div className="compact-email">
+    <a href={'mailto:'+profile.email}>{profile.email}</a>
+    <button type="button" onClick={copy} aria-label={copied?'Copied':'Copy email address'} title={copied?'Copied':'Copy address'}>
+      <i aria-hidden="true" className={'fa-solid '+(copied?'fa-check':'fa-copy')}/>
+    </button>
+    <span role="status">{failed?'Select the address to copy it':copied?'Copied!':''}</span>
+  </div>
   return (
     <div className="group flex max-w-full items-center gap-3 rounded-full border border-white/10 bg-white/5 p-1.5 text-sm text-gray-300 backdrop-blur transition-all hover:border-brand/40">
       <a

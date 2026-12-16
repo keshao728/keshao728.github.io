@@ -126,9 +126,8 @@ export function makeComputer(group){
       const free=1-approach
       pc.rotation.set((.17+y*.31)*free,(-.43+x*.48)*free,(.085+.034*Math.sin(t)+jump*.24)*free)
       pc.position.y=(.09*Math.sin(t*1.6)+.32*Math.sin(jump*Math.PI))*free
-      // Once the glass fills the entire frustum, expose the world behind it.
-      pc.children.forEach(part=>{part.visible=part===face||opening===0})
-      face.material.opacity=1-opening
+      // Fade the face under the desktop without removing the monitor frame.
+      face.material.color.setScalar(1-opening*.98)
       sprites.forEach(({group,y},i)=>group.position.y=y+.11*Math.sin(t*2+i))
       pixels.forEach((pixel,i)=>{
         pixel.visible=jump>0 && approach<.2

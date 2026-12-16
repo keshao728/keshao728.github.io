@@ -52,7 +52,13 @@ export default function Journey(){
     function measure(){
       width=main.clientWidth
       height=innerHeight
-      end=desktop.getBoundingClientRect().top+scrollY
+      const nextEnd=Math.min(desktop.getBoundingClientRect().top+scrollY,document.documentElement.scrollHeight-height)
+      // Keep an already open desktop docked when the phone rotates or the viewport grows.
+      if(end!==undefined&&Math.abs(nextEnd-end)>1&&scroll>=end-1&&scrollY>=end-1){
+        window.scrollTo({top:nextEnd,behavior:'instant'})
+        scroll=scrollY
+      }
+      end=nextEnd
       start=Math.max(0,end-height)
       const r=stage.getBoundingClientRect()
       dx=r.left+r.width/2-width/2
@@ -131,13 +137,17 @@ export default function Journey(){
       hero.style.opacity=intro
       hero.style.pointerEvents=intro<.2?'none':''
       main.style.setProperty('--reveal',reveal)
-      main.classList.toggle('ready',p>=.93)
-      desktop.inert=p<.93
-      hero.inert=p>.26
-      enter.hidden=still||p<=.23||p>=.93
+      // Keep the preview and the interactive desktop mutually exclusive.
+      const landed=scrollY>=end-1&&scroll>=end-1
+      const ready=still||landed
+      main.classList.toggle('ready',ready)
+      desktop.inert=!ready
+      hero.inert=!still&&p>.26
+      enter.hidden=ready||p<=.26
       if(scroll!==scrollY)request()
       computer.visible=heart.visible=false
-      if(p>=.93){
+      if(landed||(still&&p>.5)){
+        main.style.setProperty('--screen-scale','1')
         main.style.setProperty('--glass-x','0px')
         main.style.setProperty('--glass-y','0px')
         main.style.setProperty('--curve','0px')
@@ -153,16 +163,19 @@ export default function Journey(){
       const travel=flight*edge
       if(!still){
         const halfHeight=height/(2*tangent*(10.09-travel))
-        const scale=.76+reveal*.24
+        // Leave a visible rounded bezel as the glass approaches the viewport.
+        const finish=smooth(p,.69,1)
+        const scale=.76+reveal*.13+finish*.095+.015*smooth(p,.975,1)
+        main.style.setProperty('--screen-scale',scale)
         main.style.setProperty('--glass-x',Math.max(0,width/2-1.36*halfHeight/scale)+'px')
         main.style.setProperty('--glass-y',Math.max(0,height/2-halfHeight/scale)+'px')
-        main.style.setProperty('--curve',Math.min(halfHeight*.2,Math.max(0,(.89-p)*800))+'px')
+        main.style.setProperty('--curve',Math.min(halfHeight*.2,18*(1-smooth(p,.975,1))+44*(1-finish))+'px')
       }
       camera.position.set(0,.29*align,11.4-travel)
       camera.zoom=mix(zoom,1,align)
       camera.setViewOffset(width,height,-dx*(1-align),-(dy-Math.min(scroll,start)-(still?scroll-start:0))*(1-align),width,height)
       computer.visible=true
-      pc.update(t,x,y,align,0,still)
+      pc.update(t,x,y,align,still?0:smooth(p,.5,.69),still)
       heart.visible=align<1
       heart.position.set(2.31,2.04+.08*Math.sin(t*2),.3)
       heart.rotation.set(.14,-.34,-.2)
@@ -194,6 +207,7 @@ export default function Journey(){
       delete state.click
       desktop.inert=false
       enter.hidden=true
+      main.classList.remove('ready')
       hero.inert=false
       hero.style.opacity=''
       hero.style.pointerEvents=''

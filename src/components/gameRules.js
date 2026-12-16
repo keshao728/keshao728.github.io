@@ -2,11 +2,14 @@ export const side=16
 export const moves={up:-side,right:1,down:side,left:-1}
 
 export function newSnake(){
-  return {score:0,body:[133,132,131,130],food:139,direction:1,state:'ready'}
+  // The starting lane stays clear. A straight run into the wall must score zero.
+  return {score:0,body:[133,132,131,130],food:5*side+10,direction:1,state:'ready'}
 }
 
 export function step(game,direction,relaxed=false){
+  if(game.state==='won'||game.state==='lost'||game.state==='paused')return game
   const {body,food}=game
+  if(body.length>1&&direction===-game.direction)direction=game.direction
   let head=body[0]+direction
   if(relaxed){
     if(direction===1&&head%side===0)head-=side
@@ -19,11 +22,22 @@ export function step(game,direction,relaxed=false){
   if(!relaxed&&(wall||next.includes(head)))return {...game,state:'lost'}
   // In relaxed mode a tangled tail simply gets shorter.
   const snake=[head,...(next.includes(head)?next.slice(0,next.indexOf(head)):next)]
-  if(!eating)return {...game,body:snake,direction}
+  if(!eating)return {...game,body:snake,direction,state:'playing'}
   const empty=Array.from({length:side*side},(_,i)=>i).filter(i=>!snake.includes(i))
   const score=game.score+1
   if(relaxed&&score===10)return {score,body:snake,direction,state:'won'}
   return {score,body:snake,direction,food:empty[Math.floor(Math.random()*empty.length)],state:empty.length?'playing':'won'}
+}
+
+export function validScore(index,score){
+  return Number.isInteger(score)&&score>0&&score<=(index===0?side*side-4:index===1?86400:0)
+}
+
+export function classicResult(index,game,relaxed,seconds){
+  if(relaxed)return null
+  if(game.state!=='won'&&!(index===0&&game.state==='lost'))return null
+  const score=index===0?game.score:seconds
+  return validScore(index,score)?score:null
 }
 
 export const width=9, mines=10
@@ -42,16 +56,22 @@ function plant(first){
 }
 
 export function uncover(game,i,flag=false,relaxed=false){
-  if(game.open.has(i)||['won','lost'].includes(game.state))return game
+  if(!Number.isInteger(i)||i<0||i>=cells.length||game.open.has(i)||['won','lost'].includes(game.state))return game
   if(flag){
     const flags=new Set(game.flags)
     if(flags.has(i))flags.delete(i)
-    else if(relaxed||flags.size<mines)flags.add(i)
-    return {...game,flags}
+    else if(flags.size<mines)flags.add(i)
+    return {...game,flags,hint:null}
   }
   if(game.flags.has(i))return game
   const values=game.values??plant(i)
-  if(relaxed&&values[i]===-1)return {...game,values,flags:new Set([...game.flags,i]),hint:i}
+  if(relaxed&&values[i]===-1){
+    const flags=new Set(game.flags)
+    // If all flags were used, move one misplaced flag to the confirmed mine.
+    if(flags.size===mines)flags.delete([...flags].find(tile=>values[tile]!==-1))
+    flags.add(i)
+    return {...game,values,flags,hint:i}
+  }
   if(values[i]===-1)return {...game,values,state:'lost',hit:i}
   const open=new Set(game.open)
   const queue=[i]

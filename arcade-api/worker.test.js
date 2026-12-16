@@ -28,6 +28,15 @@ test('count unique players, keep personal bests, sort top 20 and reject invalid 
     for(const score of [7,9,5,6])await call({game,id,name:'Player',score})
   }
   assert.equal((await call({id,game:0,name:'Player',score:253})).status,400)
+  for(const game of [0,1]){
+    assert.equal((await call({game,id,name:"Player",score:0})).status,400)
+    assert.equal((await call({game,id,candidate:0})).status,400)
+  }
+  const preview=async (game,candidate,who=id)=>(await (await call({game,id:who,candidate})).json()).rank
+  assert.equal(await preview(0,9),null)
+  assert.equal(await preview(0,10),1)
+  assert.equal(await preview(1,4),1)
+  assert.equal(await preview(1,6),null)
   const data=await (await call()).json()
   assert.deepEqual(data.players,[1,1])
   assert.deepEqual(data.records,[[{name:'Player',score:9}],[{name:'Player',score:5}]])
@@ -37,5 +46,12 @@ test('count unique players, keep personal bests, sort top 20 and reject invalid 
   const result=await (await call()).json()
   assert.deepEqual(result.players,[26,26])
   assert.deepEqual(result.records.map(r=>[r.length,r[0].score,r.at(-1).score]),[[20,35,16],[20,5,29]])
+  const newcomer=crypto.randomUUID()
+  assert.equal(await preview(0,16,newcomer),null)
+  assert.equal(await preview(0,16),20)
+  assert.equal(await preview(0,17,newcomer),20)
+  assert.equal(await preview(1,29,newcomer),null)
+  assert.equal(await preview(1,28,newcomer),20)
+  assert.deepEqual(await (await call()).json(),result)
   db.close()
 })

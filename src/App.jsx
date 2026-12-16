@@ -61,7 +61,9 @@ export default function App(){
     <WorldProvider>
       <Suspense fallback={null}><Journey/></Suspense>
       <Header/>
-      <a hidden className="enter-desktop" href="#desktop">Enter desktop ↓</a>
+      <a hidden className="enter-desktop" href={'#'+(windows.stack.at(-1)||'desktop')}>
+        <span>Enter desktop ↓</span>
+      </a>
       <Desktop {...windows} go={go} focus={raise} hide={hide}/>
     </WorldProvider>
   </>

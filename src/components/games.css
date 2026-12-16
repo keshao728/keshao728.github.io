@@ -48,7 +48,7 @@
 .game-path,.scorebar,.pad{display:flex;align-items:center;justify-content:space-between;gap:6px;margin:auto}
 .game-path{gap:8px;width:100%;max-width:480px;color:#e3ccff;border-bottom:1px solid #ffffff28;padding-bottom:7px}
 .game-path button{color:#ffdd9f;padding:4px}
-.play-area{max-width:min(100%,max(208px,calc(100dvh - 402px)),365px);margin:auto}
+.play-area{max-width:min(100%,max(208px,calc(100dvh - 418px)),348px);margin:auto}
 .scorebar{font-size:13px;color:#9af5d7;padding:7px 0}
 .scorebar button{padding:4px;color:#ffe2af}
 .arc-board{width:100%;aspect-ratio:1;border-radius:8px;background:#110b22;box-shadow:0 0 0 3px #594674;overflow:hidden;position:relative}
@@ -58,7 +58,7 @@
 .snake-head:before{content:'';position:absolute;inset:22% 16% 50%;border-inline:3px solid #16122b}
 .snake-board .apple{background:#ff638c;border-radius:40%;box-shadow:0 0 12px #ff688955}
 .apple:before{content:'';position:absolute;top:-27%;left:50%;background:#9bf68f;width:36%;height:30%}
-.snake-board strong{position:absolute;top:24%;left:50%;transform:translateX(-50%);font-size:20px;white-space:nowrap;color:#ffdf9d}
+.snake-board strong{position:absolute;top:12%;left:50%;transform:translateX(-50%);font-size:20px;white-space:nowrap;color:#ffdf9d}
 .pad{justify-content:center;margin-top:15px}
 .pad button{background:#45355f;border-radius:6px;box-shadow:0 3px #09071c;padding:9px 12px;min-height:38px}
 .pad button[aria-label]{flex:1;font-size:18px;padding:4px}
@@ -84,3 +84,46 @@
 .arcade:has(.leaderboard) .game-path{position:sticky;top:-12px;background:#231940;padding:8px;z-index:2}
 @media(prefers-reduced-motion:reduce){.cartridges button{transition:none}}
 .live-arcade{color:#9df6c1;text-decoration:underline;text-underline-offset:3px}
+.score-entry{display:grid;justify-items:center;gap:10px;margin:auto;width:min(330px,100%);padding:12px}
+.score-entry svg{width:128px;background:linear-gradient(145deg,#473569,#244b58);border:2px solid #76609a;border-radius:10px}
+.score-entry h2{font:bold clamp(20px,6cqw,25px) monospace;color:#ffdf96;letter-spacing:-.04em}
+.score-entry p{margin:0;color:#cdbfff}
+.score-entry label,.score-entry button{width:100%}
+.score-entry label{margin-top:10px;text-align:left;font-size:13px}
+.score-entry input{display:block;width:100%;background:#130f27;border:1px solid #8266b2;border-radius:7px;padding:10px;margin-top:6px;font-size:16px;color:white}
+.score-entry button{min-height:42px;border-radius:8px;color:#e7daff}
+.score-entry button[type=submit]{background:#99f2cd;color:#251333}
+.score-entry button:disabled{opacity:.48;cursor:default}
+.mine-board button{-webkit-touch-callout:none;-webkit-user-select:none}
+.arcade button{touch-action:manipulation}
+@media(pointer:coarse){.pad button,.difficulty button,.game-path button{min-height:42px}.game-path button:last-child{min-width:40px}.game-shelf input{font-size:16px}}
+@media(max-height:700px){.game-path{padding-bottom:2px}.pad{margin-top:9px}.scorebar{padding:3px 0}}
+.rank-panel ol{position:relative}
+.rank-panel li[data-recent]{background:#95f3ce20;box-shadow:inset 3px 0 var(--accent);color:var(--accent)}
+.snake-board strong{font-size:clamp(15px,5cqw,19px);background:#110b22dc;padding:4px 7px;border-radius:6px}
+@container(min-width:780px){
+  .game-shelf .cartridges{max-width:clamp(600px,63cqw,800px)}
+  .cartridges button{border-radius:16px}
+  .game-shelf svg{max-height:clamp(115px,27dvh,248px)}
+  .game-shelf b{font-size:23px}
+  .game-shelf small{font-size:14px}
+  .game-shelf span{padding:11px;margin-block:15px}
+  .game-shelf h2{font-size:clamp(36px,5cqw,48px)}
+  .play-area{max-width:clamp(260px,calc(100dvh - 400px),600px)}
+  .game-path{max-width:650px}
+  .leaderboard{width:min(90%,580px)}
+  .rank-panel ol{max-height:clamp(100px,calc(100dvh - 592px),410px)}
+  .rank-panel li{padding-inline:22px;font-size:14px}
+  .arc-links{margin-top:25px}
+}
+@media(max-height:630px){
+  .game-shelf{padding:0}
+  .difficulty,.arc-links{margin-top:10px}
+  .game-shelf p,.game-shelf label{margin-block:4px 8px}
+  .game-shelf span{margin-block:6px}
+  .game-shelf b{margin-block:7px 2px}
+  .arc-links{gap:15px;font-size:12px}
+  .cartridges{gap:10px}
+  .score-entry{gap:6px;padding-block:0}
+  .score-entry svg{width:98px}
+}

@@ -55,6 +55,18 @@ export function useDrag(ref,onMove,onDrop){
   }
 }
 
+function WindowIcon({shape}){
+  const paths={
+    minimize:'M3 8h10',
+    maximize:'M3 3h10v10H3z',
+    restore:'M2 5h9v9H2z M5 5V2h9v9h-3',
+    close:'M3.5 3.5l9 9m0-9-9 9'
+  }
+  return <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+    <path d={paths[shape]} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"/>
+  </svg>
+}
+
 export default function Window({app,order,front,minimized,focus,hide,contentProps}){
   const {id,title,Content}=app
   const [max,setMax]=useState(false)
@@ -99,9 +111,9 @@ export default function Window({app,order,front,minimized,focus,hide,contentProp
     <div className="window-title" {...drag} onDoubleClick={e=>{if(!e.target.closest('button'))toggle()}}>
       <PixelIcon name={id}/>{title}
       <div>
-        <button aria-label="Minimize window" title="Minimize" onClick={()=>hide(id,true)}>−</button>
-        <button aria-label={max?'Restore window':'Maximize window'} title={max?'Restore':'Maximize'} onClick={toggle}>{max?'❐':'□'}</button>
-        <button aria-label="Close window" title="Close" onClick={()=>hide(id,false)}>×</button>
+        <button aria-label="Minimize window" title="Minimize" onClick={()=>hide(id,true)}><WindowIcon shape="minimize"/></button>
+        <button aria-label={max?'Restore window':'Maximize window'} title={max?'Restore':'Maximize'} onClick={toggle}><WindowIcon shape={max?'restore':'maximize'}/></button>
+        <button aria-label="Close window" title="Close" onClick={()=>hide(id,false)}><WindowIcon shape="close"/></button>
       </div>
     </div>
     <div className="window-body"><Content {...contentProps} isOpen={open} front={front}/></div>

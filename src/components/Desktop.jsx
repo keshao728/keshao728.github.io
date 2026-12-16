@@ -1,3 +1,4 @@
+import DesktopCat from './DesktopCat'
 import Games from './Games'
 import {useEffect,useRef,useState} from 'react'
 import Window from './Window'
@@ -33,10 +34,16 @@ function Clock(){
 export default function Desktop({stack,minimized,focus,hide,go}){
   const [night,setNight]=useState(false)
   const [note,setNote]=useState(true)
-  const [pets,setPets]=useState(0)
+  const [reaction,reactToGame]=useState(null)
+  useEffect(()=>{
+    if(!reaction)return
+    const timer=setTimeout(()=>reactToGame(null),3000)
+    return ()=>clearTimeout(timer)
+  },[reaction])
   const [positions,setPositions]=useState({})
   const active=stack.at(-1)
   const [tune,setTune]=useState(null)
+  const controlLabel=tune?.playing?'Pause':'Resume'
   const controls=useRef(null)
   const [offerMusic,offer]=useState(()=>{
     try{return !sessionStorage.getItem('kellyOS.musicPrompt')}catch{return true}
@@ -69,7 +76,10 @@ export default function Desktop({stack,minimized,focus,hide,go}){
         <button className="os-brand" onClick={()=>go('desktop')}><img src="/images/logo.png" alt=""/>KellyOS</button>
         {Object.keys(positions).length>0&&<button className="arrange" onClick={()=>setPositions({})} title="Reset icon positions" aria-label="Reset icon positions">⊞</button>}
         <button className="wall-switch" onClick={()=>setNight(!night)} aria-label="Change wallpaper" title="Change wallpaper">{night?'☀':'☾'}</button>
-        {tune&&<button className="now-tune" title={'Pause '+tune} aria-label={'Pause '+tune} onClick={()=>controls.current.toggle()}>Ⅱ <span>{tune}</span></button>}
+        {tune&&<div className="now-tune">
+          <button title={'Open Music · '+tune.title} aria-label={'Open Music · '+tune.title} onClick={()=>go('music')}>♫ <span>{tune.title}</span></button>
+          <button title={controlLabel} aria-label={controlLabel+' '+tune.title} onClick={()=>controls.current.toggle()}>{tune.playing?'Ⅱ':'▶'}</button>
+        </div>}
         <Clock/>
         <button className="leave" onClick={()=>go('home')}>↖ Home</button>
       </div>
@@ -89,20 +99,10 @@ export default function Desktop({stack,minimized,focus,hide,go}){
           <button onClick={dismissMusic}>Not now</button>
         </div>
       </aside>}
-      {!active&&<button className="pixel-cat" aria-label="Pet the desktop cat" onClick={()=>setPets(n=>n+1)}>
-        {pets>0&&<span key={pets}>{['♥','meow!','♥ ♥','purrr…'][(pets-1)%4]}</span>}
-        <svg viewBox="0 0 32 24" shapeRendering="crispEdges" aria-hidden="true">
-          <path fill="#171233" d="M2 22h28v2H2z"/>
-          <path className="tail" fill="#e3c5ff" d="M20 20h6v-2h2v-5h-2v-2h4v2h1v6h-2v2h-2v1h-7z"/>
-          <path fill="#c89ce9" d="M8 12h12v2h2v2h2v6H7V12z"/>
-          <path fill="#ffe8ec" d="M4 3h2v1h2v2h2V5h4v1h2V4h2V3h2v5h1v6h-2v2h-3v4h2v2h-4v-3h-3v3H7v-2h1v-4H5v-2H3V8h1z"/>
-          <path fill="#fb8db2" d="M5 5h1v1h1v1H5zm14 0h-1v1h-1v1h2zM5 12h3v1H5zm11 0h3v1h-3z"/>
-          <path fill="#271838" d="M7 9h2v3H7zm8 0h2v3h-2zm-4 3h2v1h-2z"/>
-        </svg>
-      </button>}
+      <DesktopCat active={active} night={night} tune={tune} reaction={reaction}/>
       <div className="workspace windows">
         {apps.map(app=><Window key={app.id} app={app} order={stack.indexOf(app.id)}
-          contentProps={app.id==='music'?{setTune,controls}:undefined} front={active===app.id} minimized={minimized.includes(app.id)} focus={focus} hide={hide}/>)}
+          contentProps={app.id==='music'?{setTune,controls}:app.id==='games'?{reactToGame}:undefined} front={active===app.id} minimized={minimized.includes(app.id)} focus={focus} hide={hide}/>)}
       </div>
       <nav className="dock" aria-label="Desktop apps">
         {apps.map(({id,title})=>{
