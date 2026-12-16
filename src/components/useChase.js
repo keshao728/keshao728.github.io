@@ -5,10 +5,13 @@ const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
 // Travel relative to the seated position so the same gait can bring her home.
 export default function useChase(cat,wand,origin,stop){
   const position=useRef({x:0,y:0})
+  const catches=useRef(0)
   useEffect(()=>{
     const pet=cat.current,toy=wand.current,screen=pet.parentElement
     const playing=!!origin
     const pos=position.current
+    delete pet.dataset.finish
+    delete pet.dataset.caught
     if(!playing&&!pos.x&&!pos.y){
       delete pet.dataset.pose
       pet.style.transform=''
@@ -38,6 +41,7 @@ export default function useChase(cat,wand,origin,stop){
       ty=anchorY+y*54/48
     }
     let phase=playing?'stalk':'run',since=performance.now(),jump
+    let carrying=false
     function footprint(step){
       const mark=prints[step%prints.length]
       const angle=Math.atan2(vy,vx)
@@ -49,7 +53,8 @@ export default function useChase(cat,wand,origin,stop){
       mark.animate([{opacity:0},{opacity:.65,offset:.18},{opacity:0}],{duration:470})
     }
     function pose(next,now){
-      const followCatch=phase==='swat'&&next==='watch'&&pet.hasAttribute('data-caught')
+      clearTimeout(followUp)
+      followUp=null
       phase=next
       since=now
       pet.dataset.pose=next
@@ -57,20 +62,30 @@ export default function useChase(cat,wand,origin,stop){
         lastBatX=tx
         lastBatY=ty
       }
-      if(next==='hold'){
+      if(next==='hold'&&!pet.dataset.finish){
         lastBatX=anchorX
         lastBatY=anchorY
-      }
-      clearTimeout(followUp)
-      if(followCatch){
-        // Wait for the player to tug the toy away before grabbing it.
+        // Rotate rewards only after a full kick sequence, even across play sessions.
         followUp=setTimeout(()=>{
-          if(phase==='watch'){
-            pose('hold',performance.now())
+          const ending=['fetch','bored','nap'][catches.current++%3]
+          if(ending==='fetch'&&Math.hypot(pos.x,pos.y)>size*.6){
+            carrying=true
+            pet.dataset.finish='fetch'
+            pose('run',performance.now())
             request()
-          }
-        },460)
+          }else if(ending==='bored'){
+            pose('bored',performance.now())
+          }else pet.dataset.finish='nap'
+        },5350)
       }
+    }
+    function grabbed(){
+      return Math.hypot(anchorX-lastBatX,anchorY-lastBatY)<size*.14
+    }
+    function release(now){
+      carrying=false
+      delete pet.dataset.finish
+      pose('release',now)
     }
     function request(){
       if(!frame)frame=requestAnimationFrame(advance)
@@ -90,9 +105,11 @@ export default function useChase(cat,wand,origin,stop){
       const dt=Math.min(.04,(now-last)/1000)
       last=now
       swingFeather(dt)
-      const age=now-since
-      const dx=tx-pos.x,dy=ty-pos.y,distance=Math.hypot(dx,dy)
+      if(carrying&&!grabbed())release(now)
+      const dx=(carrying?0:tx)-pos.x,dy=(carrying?0:ty)-pos.y
+      const distance=Math.hypot(dx,dy)
       if(playing&&!reduced)pet.style.setProperty('--look-y',clamp(dy/size,-1,1)+'px')
+      const age=now-since
       let lift=0
       if(reduced){
         pos.x=tx
@@ -109,18 +126,27 @@ export default function useChase(cat,wand,origin,stop){
           pet.toggleAttribute('data-caught',Math.hypot(tx-jump.targetX,ty-jump.targetY)<size*.42)
           pose('swat',now)
         }
-      }else if(phase==='hold'){
-        // Ignore finger jitter. A deliberate pull releases the feather.
-        if(Math.hypot(anchorX-lastBatX,anchorY-lastBatY)<size*.14)return
-        pose('release',now)
+      }else if(phase==='hold'||phase==='bored'){
+        if(grabbed())return
+        release(now)
       }else if(phase==='release'){
         if(age>150)pose('watch',now)
       }else if(phase==='swat'||phase==='bat'){
         if(age>310)pose('watch',now)
       }else if(phase==='watch'){
         if(distance<size*.65){
+          // A close bat, missed leap or tiny tug can all end in a grab.
           if(Math.hypot(tx-lastBatX,ty-lastBatY)<size*.2){
             if(spin||swing)request()
+            else if(!followUp){
+              const x=anchorX,y=anchorY
+              followUp=setTimeout(()=>{
+                followUp=null
+                if(Math.hypot(tx-pos.x,ty-pos.y)<size*.65&&
+                  Math.hypot(anchorX-x,anchorY-y)<size*.09)pose('hold',performance.now())
+                else request()
+              },420)
+            }
             return
           }
           if(Math.abs(dx)>size*.09)dir=dx>0?-1:1
@@ -128,7 +154,12 @@ export default function useChase(cat,wand,origin,stop){
         }else pose('stalk',now)
       }else if(phase==='stalk'&&age<175){
         dir=dx>0?-1:1
-      }else if(playing&&distance<size*1.45){
+      }else if(carrying&&distance<size*.08){
+        pos.x=pos.y=vx=vy=0
+        carrying=false
+        pose('hold',now)
+        pet.dataset.finish='nap'
+      }else if(playing&&!carrying&&distance<size*1.45){
         vx=vy=0
         if(Math.abs(dx)>size*.15)dir=dx>0?-1:1
         pose('leap',now)
@@ -138,7 +169,7 @@ export default function useChase(cat,wand,origin,stop){
       }else{
         if(phase!=='run')pose('run',now)
         // Accelerate into turns and brake before reversing direction.
-        const targetSpeed=size*(playing?6.5:clamp(distance/size*6,2.5,9))
+        const targetSpeed=size*(carrying?Math.min(3.4,distance/size*9):playing?6.5:clamp(distance/size*6,2.5,9))
         const ax=dx/distance*targetSpeed-vx,ay=dy/distance*targetSpeed-vy
         const change=Math.min(1,size*dt*30/Math.max(1,Math.hypot(ax,ay)))
         vx+=ax*change
@@ -163,7 +194,7 @@ export default function useChase(cat,wand,origin,stop){
       }
       pet.style.setProperty('--facing',dir)
       pet.style.transform='translate('+Math.round(pos.x)+'px,'+Math.round(pos.y-lift)+'px) scaleX('+dir+')'
-      if(!reduced)request()
+      if(!reduced&&phase!=='hold')request()
     }
     function move(e){
       if(e.target.closest('button,a,.dock,.os-menu'))return

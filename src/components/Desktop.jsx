@@ -43,7 +43,7 @@ export default function Desktop({stack,minimized,focus,hide,go}){
   const [positions,setPositions]=useState({})
   const active=stack.at(-1)
   const [tune,setTune]=useState(null)
-  const controlLabel=tune?.playing?'Pause':'Resume'
+  const controlLabel=tune?.playing?'Pause':tune?.started?'Resume':'Play'
   const controls=useRef(null)
   // Refresh restores the invitation, never playback.
   const [offerMusic,offer]=useState(true)
@@ -55,7 +55,6 @@ export default function Desktop({stack,minimized,focus,hide,go}){
   function startRadio(){
     dismissMusic()
     controls.current.toggle()
-    hide('music',true)
   }
   useEffect(()=>{
     function escape(e){
@@ -74,7 +73,7 @@ export default function Desktop({stack,minimized,focus,hide,go}){
         <button className="wall-switch" onClick={()=>setNight(!night)} aria-label="Change wallpaper" title="Change wallpaper">{night?'☀':'☾'}</button>
         {tune&&<div className="now-tune">
           <button title={'Open Music · '+tune.title} aria-label={'Open Music · '+tune.title} onClick={()=>go('music')}>♫ <span>{tune.title}</span></button>
-          <button title={controlLabel} aria-label={controlLabel+' '+tune.title} onClick={()=>controls.current.toggle()}>{tune.playing?'Ⅱ':'▶'}</button>
+          <button title={controlLabel} aria-label={controlLabel+' '+tune.title} onClick={startRadio}>{tune.playing?'Ⅱ':'▶'}</button>
         </div>}
         <Clock/>
         <button className="leave" onClick={()=>go('home')}>↖ Home</button>
@@ -95,7 +94,7 @@ export default function Desktop({stack,minimized,focus,hide,go}){
           <button onClick={dismissMusic}>Not now</button>
         </div>
       </aside>}
-      <DesktopCat active={active} night={night} tune={tune} reaction={reaction}/>
+      <DesktopCat active={active} night={night} tune={tune?.started?tune:null} reaction={reaction}/>
       <div className="workspace windows">
         {apps.map(app=><Window key={app.id} app={app} order={stack.indexOf(app.id)}
           contentProps={app.id==='music'?{setTune,controls}:app.id==='games'?{reactToGame}:undefined} front={active===app.id} minimized={minimized.includes(app.id)} focus={focus} hide={hide}/>)}

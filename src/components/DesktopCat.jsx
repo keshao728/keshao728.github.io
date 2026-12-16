@@ -70,6 +70,14 @@ function RunningCat({tune}){
           <path fill="white" d="M5 8h1v1H5zm8 0h1v1h-1z"/>
         </g>
         <path fill="#56304a" d="M9 12h2v1H9z"/>
+        <path className="cat-yawn" fill="#a95478" d="M9 13h3v2H9z"/>
+        <g className="carried-wand">
+          <path stroke="#ffe0b7" strokeWidth="1" fill="none" d="M10 13Q6 12 3 17"/>
+          <path stroke="#805bac" strokeWidth="2.5" d="M3 17L-7 23"/>
+          <path stroke="#eccdff" d="M3 17L-7 23"/>
+          <path fill="#ff81b7" d="M10 13h2v3h-2v2H7v-3h3z"/>
+          <path fill="#94ffe3" d="M11 14h2v2h2v3h-3v-2h-1z"/>
+        </g>
         {tune&&<Headphones/>}
       </g>
     </g>

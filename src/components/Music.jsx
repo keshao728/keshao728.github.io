@@ -114,17 +114,16 @@ export default function Music({isOpen,setTune,controls}){
     else if(bottom>list.scrollTop+list.clientHeight)list.scrollTop=bottom-list.clientHeight
   },[index,isOpen])
   useEffect(()=>{
-    setTune(isOpen&&player.current?{
-      title:track.title,playing,audible:playing&&!loading&&!error,bpm:track.bpm
-    }:null)
-  },[setTune,isOpen,playing,loading,error,track])
-  useEffect(()=>{
-    if(!isOpen){report(initial);return}
-    return ()=>{
-      player.current?.dispose()
-      player.current=null
-    }
-  },[isOpen])
+    setTune({
+      title:track.title,started:!!player.current,playing,
+      audible:playing&&!loading&&!error,bpm:track.bpm
+    })
+  },[setTune,playing,loading,error,track])
+  // The window is a remote. Audio lives until the desktop unmounts.
+  useEffect(()=>()=>{
+    player.current?.dispose()
+    player.current=null
+  },[])
   function toggle(){
     if(playing){player.current.pause();return}
     try{

@@ -83,11 +83,25 @@
 }
 @keyframes stand-up{from{transform:scaleY(.62)}to{transform:scaleY(1)}}
 
-/* A few bursts of kicking, then a nap with the toy still tucked in. */
-.cuddling :is(.nibble,.kick,.gripped-toy){animation-iteration-count:3;animation-fill-mode:both}
-.cuddling .plume{animation-iteration-count:8;animation-fill-mode:forwards}
-.cuddling .breathing{transform-origin:16px 22px;animation:cat-breathe 2.6s steps(5) 7.8s infinite}
-.cuddling .snooze{opacity:0;animation:cat-dream 2.6s steps(12) 7.8s infinite}
+/* A short tussle, then carry, lose interest or curl up with the toy. */
+.cuddling :is(.nibble,.kick,.gripped-toy){animation-iteration-count:2;animation-fill-mode:both}
+.cuddling .snooze,.carried-wand,.cat-yawn{opacity:0}
+[data-finish=nap] .cuddling :is(.kick,.plume,.gripped-toy){animation:none}
+[data-finish=nap] .cuddling .nibble{animation:none;transform:translate(-5px,4px) rotate(-34deg) scale(.83)}
+[data-finish=nap] .breathing{transform-origin:16px 22px;animation:cat-breathe 2.6s steps(5) infinite}
+[data-finish=nap] .snooze{animation:cat-dream 2.6s steps(12) .4s infinite}
+[data-finish=fetch]~.cat-wand{display:none}
+[data-finish=fetch] .carried-wand{opacity:1;transform-origin:10px 13px;animation:toy-bob .32s steps(5) alternate infinite}
+@keyframes toy-bob{to{transform:rotate(14deg)}}
+[data-pose=bored] .tracking-eyes{transform-origin:10px 11px;transform:scaleY(.45)}
+[data-pose=bored] .plume{animation-duration:2.8s}
+[data-pose=bored] .hunter{transform-origin:10px 15px;animation:cat-look-away 2s ease-in-out both}
+[data-pose=bored] .cat-yawn{transform-origin:10px 13px;animation:cat-yawn 1.6s steps(5)}
+@keyframes cat-look-away{
+  40%{transform:translate(-3px,-1px) rotate(12deg)}
+  100%{transform:translate(-1px,2px) rotate(-5deg)}
+}
+@keyframes cat-yawn{25%,60%{opacity:1;transform:scale(1.3,1.7)}}
 @keyframes cat-breathe{50%{transform:scaleY(.91)}}
 @keyframes cat-dream{
   0%{transform:translateY(-2px)}
