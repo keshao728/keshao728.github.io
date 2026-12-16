@@ -83,3 +83,4 @@
 .arcade:has(.leaderboard){align-content:start;padding-top:clamp(12px,4vh,28px)}
 .arcade:has(.leaderboard) .game-path{position:sticky;top:-12px;background:#231940;padding:8px;z-index:2}
 @media(prefers-reduced-motion:reduce){.cartridges button{transition:none}}
+.live-arcade{color:#9df6c1;text-decoration:underline;text-underline-offset:3px}

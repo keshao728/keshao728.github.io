@@ -173,6 +173,12 @@ function Leaderboard({records:local,initial,play}){
   const format=n=>index?n+'s':n+' '+(n===1?'apple':'apples')
   const best=local[index][0]
   const count=players[index]
+  const audience={
+    loading:'Loading global scores…',
+    global:count.toLocaleString()+(count===1?' player':' players')+' worldwide · both modes',
+    local:'Local preview · practice only',
+    offline:'Global scores unavailable'
+  }
   return <div className="leaderboard">
     <h2>Classic leaderboard</h2>
     <div className="difficulty">
@@ -183,7 +189,7 @@ function Leaderboard({records:local,initial,play}){
         <Cover snake={!index}/>
         <div>
           <b>{best?'Your best · '+format(best.score):index?'Fastest clear':'Most apples'}</b>
-          <p>{status==='loading'?'Loading players…':count.toLocaleString()+(count===1?' player':' players')+(global?' · both modes':' · this browser')}</p>
+          <p>{audience[status]}</p>
         </div>
       </div>
       <div className="rank-tools">
@@ -197,7 +203,9 @@ function Leaderboard({records:local,initial,play}){
       </ol>:<p className="empty-ranks">{status==='loading'?'Checking scores…':index?'Clear the board in Classic to rank.':'Collect an apple in Classic to rank.'}</p>}
     </section>
     <button className="rank-play" onClick={()=>play(index)}>▶ {names[index]} · Classic</button>
-    <p>{global?'One global best per browser. Nicknames are public.':status==='offline'?'Offline · Showing scores on this browser.':'Scores saved on this browser.'}</p>
+    <p>{status==='local'?<>Practice scores stay here. <a className="live-arcade" href="https://kellyshao.com/#games" target="_blank" rel="noreferrer">Play on the live site ↗</a></>:
+      status==='offline'?'Showing your saved runs. Reopen to reconnect.':
+      global?(personal?'Your best runs on this device.':'One best per browser. Nicknames are public.'):null}</p>
   </div>
 }
 
