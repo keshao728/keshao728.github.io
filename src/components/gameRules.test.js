@@ -91,6 +91,20 @@ test('flags protect covered cells, can be removed and never exceed ten',()=>{
   assert.ok(protectedGame.flags.has(bomb))
 })
 
+test('Classic ranks a clear with or without flags, never flags alone',()=>{
+  // Keep one safe neighbor covered even if the first reveal floods the board.
+  const start=uncover(uncover(newField(),40,true),41)
+  const safe=cells.filter(i=>start.values[i]!==-1)
+  const unmarked=uncover(start,40,true)
+  const flagged=cells.filter(i=>start.values[i]===-1).reduce((game,i)=>uncover(game,i,true),unmarked)
+  assert.equal(classicResult(1,flagged,false,12),null)
+  for(const field of [unmarked,flagged]){
+    const cleared=safe.reduce((game,i)=>uncover(game,i),field)
+    assert.equal(cleared.open.size,71)
+    assert.equal(classicResult(1,cleared,false,33),33)
+  }
+})
+
 test('only completed Classic minefields with a positive time qualify',()=>{
   for(const state of ['ready','playing','lost'])assert.equal(classicResult(1,{state},false,15),null)
   const won={state:'won'}

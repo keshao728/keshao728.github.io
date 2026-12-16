@@ -1,4 +1,52 @@
-import {useState} from 'react'
+import useChase from './useChase'
+import './chase.css'
+import {useCallback,useEffect,useRef,useState} from 'react'
+
+function Wand(){
+  return <svg aria-hidden="true" viewBox="0 0 48 48">
+    <path d="M9 34Q24 18 13 6" fill="none" stroke="#fff1d0" strokeWidth="2"/>
+    <path d="M13 6L43 36" stroke="#332149" strokeWidth="6"/>
+    <path d="M13 6L43 36" stroke="#e2bbff" strokeWidth="3"/>
+    <g className="feathers">
+    <path d="M12 28Q-2 31 5 46L16 36Z" fill="#ff76ad"/>
+    <path d="M12 28Q25 30 21 44L12 36Z" fill="#94ffe3"/>
+    <circle cx="13" cy="28" r="4" fill="#ffdc74"/>
+    </g>
+  </svg>
+}
+
+function RunningCat({tune}){
+  return <svg className="runner" viewBox="0 0 32 24" shapeRendering="crispEdges" aria-hidden="true">
+    <g className="stride-body">
+      <path className="plume" fill="#dfbaff" d="M23 15h5v-3h2V8h3V5h4v3h-2v3h-2v4h-2v2h-3v1h-5z"/>
+      <path className="leg back far" fill="#ac80cd" d="M19 15h4v8h-6v-2h2z"/>
+      <path className="leg front far" fill="#d4acdb" d="M12 15h4v8h-6v-2h2z"/>
+      <path fill="#d6aaf3" d="M8 12h9v-2h8v2h2v2h1v5h-3v1H9z"/>
+      <path fill="#ffdeeb" d="M8 15h8v2h4v3H8z"/>
+      <path className="leg back" fill="#e8c7ff" d="M21 14h5v6h-1v3h-6v-2h2z"/>
+      <path className="leg front" fill="#fff0e9" d="M8 15h4v8H6v-2h2z"/>
+      <g className="hunter">
+        <path fill="#ffe8ec" d="M4 3h2v1h2v2h2V5h4v1h2V4h2V3h2v5h1v6h-2v2H5v-2H3V8h1z"/>
+        <path fill="#fb8db2" d="M5 5h1v1h1v1H5zm14 0h-1v1h-1v1h2zM4 12h3v1H4zm11 0h3v1h-3z"/>
+        <path fill="#271838" d="M5 8h3v4H5zm8 0h3v4h-3zm-4 4h2v1H9z"/>
+        <path fill="white" d="M5 8h1v1H5zm8 0h1v1h-1z"/>
+        {tune&&<Headphones/>}
+      </g>
+    </g>
+    <path className="caught" fill="#ff96ba" d="M5 0h2v1h1V0h2v3H9v1H8v1H7V4H6V3H5z"/>
+  </svg>
+}
+
+function Headphones(){
+  return <g>
+        <path fill="#301e52" d="M2 10V5h2V2h4V0h8v2h4v3h2v5h-2V6h-2V4h-3V3H9v1H6v2H4v4z"/>
+        <path fill="#d3adff" d="M3 9V5h2V3h3V1h8v2h3v2h2v4h-1V6h-2V4h-3V2H9v2H6v2H4v3z"/>
+        <path fill="#271b47" d="M1 8h5v7H1zm17 0h5v7h-5z"/>
+        <path fill="#b093ff" d="M0 9h4v5H0zm20 0h4v5h-4z"/>
+        <path fill="#ff94bb" d="M1 9h2v4H1zm20 0h2v4h-2z"/>
+        <path fill="#fff6cd" d="M1 9h1v2H1zm20 0h1v2h-1z"/>
+      </g>
+}
 
 const faces={
   idle:'M7 9h2v3H7zm8 0h2v3h-2zm-4 3h2v1h-2z',
@@ -14,29 +62,31 @@ const responses={
 
 export default function DesktopCat({active,night,tune,reaction}){
   const [pets,setPets]=useState(0)
+  const [play,setPlay]=useState(false)
+  const cat=useRef(null),wand=useRef(null)
+  const playing=play&&!active
+  useEffect(()=>{if(active)setPlay(false)},[active])
+  const stopPlay=useCallback(()=>setPlay(false),[])
+  useChase(cat,wand,playing,stopPlay)
+  function petCat(){setPets(n=>n+1)}
   const mood=active==='games'?reaction?.mood||'games':
     active&&active!=='music'?active:tune?.audible?'music':night||tune?'nap':'idle'
-  return <button className={'pixel-cat'+(tune?.audible?' listening':'')} data-mood={mood} style={{'--beat':60/(tune?.bpm||74)+'s'}} aria-label="Pet the desktop cat" onClick={()=>setPets(n=>n+1)}>
+  return <>
+  <button ref={cat} className={'pixel-cat'+(tune?.audible?' listening':'')} data-playing={playing||undefined} data-mood={playing?'cheer':mood} style={{'--beat':60/(tune?.bpm||74)+'s'}} aria-label="Pet the desktop cat" onClick={petCat}>
     {pets>0&&<span key={pets}>{(responses[mood]||responses.idle)[(pets-1)%2]}</span>}
     {mood==='nap'&&<i className="cat-zzz" aria-hidden="true">z Z</i>}
     {mood==='cheer'&&<i className="cat-stars" aria-hidden="true">✦ ★ ✦</i>}
     {tune?.audible&&<div className="cat-notes" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i></div>}
-    <svg viewBox="0 0 32 24" shapeRendering="crispEdges" aria-hidden="true">
+    <RunningCat tune={tune}/>
+    <svg className="sitting" viewBox="0 0 32 24" shapeRendering="crispEdges" aria-hidden="true">
       <path fill="#171233" d="M2 22h28v2H2z"/>
       <path className="tail" fill="#e3c5ff" d="M20 20h6v-2h2v-5h-2v-2h4v2h1v6h-2v2h-2v1h-7z"/>
       <path fill="#c89ce9" d="M8 12h12v2h2v2h2v6H7V12z"/>
       <path fill="#ffe8ec" d="M4 3h2v1h2v2h2V5h4v1h2V4h2V3h2v5h1v6h-2v2h-3v4h2v2h-4v-3h-3v3H7v-2h1v-4H5v-2H3V8h1z"/>
       <path fill="#fb8db2" d="M5 5h1v1h1v1H5zm14 0h-1v1h-1v1h2zM5 12h3v1H5zm11 0h3v1h-3z"/>
-      <path fill="#271838" d={faces[mood]||faces.idle}/>
+      <path fill="#271838" d={playing?faces.cheer:faces[mood]||faces.idle}/>
       {mood==='work'&&<path fill="#432f67" fillRule="evenodd" d="M5 8h6v5H5zm1 1v3h4V9zm7-1h6v5h-6zm1 1v3h4V9zm-3 0h2v1h-2z"/>}
-      {tune&&<g>
-        <path fill="#301e52" d="M2 10V5h2V2h4V0h8v2h4v3h2v5h-2V6h-2V4h-3V3H9v1H6v2H4v4z"/>
-        <path fill="#d3adff" d="M3 9V5h2V3h3V1h8v2h3v2h2v4h-1V6h-2V4h-3V2H9v2H6v2H4v3z"/>
-        <path fill="#271b47" d="M1 8h5v7H1zm17 0h5v7h-5z"/>
-        <path fill="#b093ff" d="M0 9h4v5H0zm20 0h4v5h-4z"/>
-        <path fill="#ff94bb" d="M1 9h2v4H1zm20 0h2v4h-2z"/>
-        <path fill="#fff6cd" d="M1 9h1v2H1zm20 0h1v2h-1z"/>
-      </g>}
+      {tune&&<Headphones/>}
       {active==='games'&&<g>
         <path fill="#3f3064" d="M5 17h13v1h1v5h-4v-2H8v2H4v-5h1z"/>
         <path fill="#87fbe1" d="M7 18h1v1h1v1H8v1H7v-1H6v-1h1z"/>
@@ -55,4 +105,9 @@ export default function DesktopCat({active,night,tune,reaction}){
       {active==='about'&&<path className="cat-paw" fill="#ffdfed" d="M3 15h4v5H4v-1H2v-3h1z"/>}
     </svg>
   </button>
+  {!active&&pets>0&&<button className="wand-toggle" title={playing?'Put wand away':'Play with the cat'} aria-label={playing?'Put wand away':'Play with the cat'} onClick={()=>setPlay(!playing)}>
+    {playing?'Done ×':<Wand/>}
+  </button>}
+  {playing&&<div className="cat-wand" ref={wand}><Wand/></div>}
+  </>
 }

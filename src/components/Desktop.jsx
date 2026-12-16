@@ -118,7 +118,7 @@ export default function Desktop({stack,minimized,focus,hide,go}){
         {socials.slice(0,2).map(s=><a key={s.label} data-label={s.label} aria-label={s.label} href={s.href} target="_blank" rel="noreferrer">
           <i className={s.icon}/><small>{s.label}</small>
         </a>)}
-        <button aria-label="Toggle welcome note" data-label="Welcome note" onClick={()=>{setNote(active?true:!note);go('desktop')}}>✦<small>Note</small></button>
+        <button className="dock-note" aria-label="Toggle welcome note" data-label="Welcome note" onClick={()=>{setNote(active?true:!note);go('desktop')}}>✦<small>Note</small></button>
       </nav>
     </div>
   </div>

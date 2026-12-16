@@ -1,0 +1,137 @@
+import {useEffect,useRef} from 'react'
+
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n))
+
+// Travel relative to the seated position so the same gait can bring her home.
+export default function useChase(cat,wand,playing,stop){
+  const position=useRef({x:0,y:0})
+  useEffect(()=>{
+    const pet=cat.current,toy=wand.current,screen=pet.parentElement
+    const pos=position.current
+    if(!playing&&!pos.x&&!pos.y){
+      delete pet.dataset.pose
+      pet.style.transform=''
+      return
+    }
+    const size=pet.offsetWidth
+    const reach=size*.52
+    const homeX=pet.offsetLeft+size/2,homeY=pet.offsetTop+pet.offsetHeight/2
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
+    const width=screen.clientWidth,height=screen.clientHeight
+    let tx=0,ty=0,dir=1,vx=0,vy=0,stride=0,frame,last=0
+    let lastBatX=0,lastBatY=0
+    let phase=playing?'stalk':'run',since=performance.now(),jump
+    function pose(next,now){
+      phase=next
+      since=now
+      pet.dataset.pose=next
+      if(next==='swat'||next==='bat'){
+        lastBatX=tx
+        lastBatY=ty
+      }
+    }
+    function request(){
+      if(!frame)frame=requestAnimationFrame(advance)
+    }
+    function place(left,top){
+      const x=clamp(left,size*.8,width-size*.8)
+      const y=clamp(top,105,height-135)
+      if(!reduced)toy.style.rotate=clamp((tx+homeX-x)*.6,-25,25)+'deg'
+      toy.style.translate=x+'px '+y+'px'
+      tx=x-homeX
+      ty=y-homeY
+      request()
+    }
+    function advance(now){
+      frame=0
+      const dt=Math.min(.04,(now-last)/1000)
+      last=now
+      const age=now-since
+      const dx=tx-pos.x,dy=ty-pos.y,distance=Math.hypot(dx,dy)
+      let lift=0
+      if(reduced){
+        pos.x=tx
+        pos.y=ty
+        pose('watch',now)
+      }else if(phase==='leap'){
+        // Commit to the landing even if the feather darts away mid-pounce.
+        const t=clamp(age/265,0,1)
+        pos.x=jump.x+jump.dx*t
+        pos.y=jump.y+jump.dy*t
+        lift=4*t*(1-t)*size*.42
+        if(t===1){
+          pet.toggleAttribute('data-caught',Math.hypot(tx-pos.x-dir*reach,ty-pos.y-size*.08)<size*.42)
+          pose('swat',now)
+        }
+      }else if(phase==='swat'||phase==='bat'){
+        if(age>270)pose('watch',now)
+      }else if(phase==='watch'){
+        if(distance<size*.65){
+          if(Math.hypot(tx-lastBatX,ty-lastBatY)<size*.2)return
+          if(Math.abs(dx)>size*.09)dir=dx>0?-1:1
+          pose('bat',now)
+        }else pose('stalk',now)
+      }else if(phase==='stalk'&&age<175){
+        dir=dx>0?-1:1
+      }else if(playing&&distance<size*1.45){
+        vx=vy=0
+        if(Math.abs(dx)>size*.15)dir=dx>0?-1:1
+        pose('leap',now)
+        jump={x:pos.x,y:pos.y,dx:dx+dir*reach,dy:dy-size*.08}
+      }else{
+        if(phase!=='run')pose('run',now)
+        // Accelerate into turns and brake before reversing direction.
+        const targetSpeed=size*(playing?6.5:9)
+        const ax=dx/distance*targetSpeed-vx,ay=dy/distance*targetSpeed-vy
+        const change=Math.min(1,size*dt*30/Math.max(1,Math.hypot(ax,ay)))
+        vx+=ax*change
+        vy+=ay*change
+        if(Math.abs(vx)>size*.4)dir=vx>0?-1:1
+        const travel=Math.min(Math.hypot(vx,vy)*dt,distance)
+        pos.x=clamp(pos.x+vx*dt,size*.55-homeX,width-size*.55-homeX)
+        pos.y=clamp(pos.y+vy*dt,80-homeY,height-100-homeY)
+        // One stride per body length, including on slower displays.
+        stride+=travel/(size*1.18)
+        pet.style.setProperty('--stride',-(stride%1)+'s')
+        lift=size*.055*(1-Math.cos(stride*Math.PI*2))
+        if(!playing&&travel===distance)pos.x=pos.y=0
+      }
+      if(!playing&&!pos.x&&!pos.y){
+        delete pet.dataset.pose
+        pet.style.transform=''
+        return
+      }
+      if(toy)toy.style.scale=dir===1?'-1 1':'1 1'
+      pet.style.transform='translate('+Math.round(pos.x)+'px,'+Math.round(pos.y-lift)+'px) scaleX('+dir+')'
+      if(!reduced)request()
+    }
+    function move(e){
+      if(e.target.closest('button,a,.dock,.os-menu'))return
+      place(e.clientX,e.clientY)
+    }
+    function key(e){
+      if(e.key==='Escape')stop()
+      if(!e.key.startsWith('Arrow'))return
+      e.preventDefault()
+      place(tx+homeX+({ArrowLeft:-60,ArrowRight:60}[e.key]||0),
+        ty+homeY+({ArrowUp:-60,ArrowDown:60}[e.key]||0))
+    }
+    pose(phase,since)
+    if(playing){
+      place(width/2,height/2)
+      screen.addEventListener('pointermove',move)
+      screen.addEventListener('pointerdown',move)
+      window.addEventListener('keydown',key)
+      window.addEventListener('scroll',stop)
+      window.addEventListener('resize',stop)
+    }else request()
+    return ()=>{
+      cancelAnimationFrame(frame)
+      screen.removeEventListener('pointermove',move)
+      screen.removeEventListener('pointerdown',move)
+      window.removeEventListener('keydown',key)
+      window.removeEventListener('scroll',stop)
+      window.removeEventListener('resize',stop)
+    }
+  },[playing,cat,wand,stop])
+}

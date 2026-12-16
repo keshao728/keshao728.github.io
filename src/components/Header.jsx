@@ -3,18 +3,12 @@ import { profile, socials } from '../data/content'
 import './orbit.css'
 
 export default function Header(){
+  const [first,...last]=profile.name.split(" ")
   return <header id="home">
-    <div className="sky" aria-hidden="true">
-      {Array.from({length:112},(_,i)=><i key={i} style={{
-        left: (i*61.803)%100+'%', top: (i*i*13.73+7)%100+'%',
-        opacity:.18+(i%6)*.11, animationDelay:-i*.67+'s'
-      }}/>)}
-    </div>
-    <div className="floor"/>
     <div className="orbit-wrap intro">
       <div className="copy">
         <p className="greeting"><span aria-hidden="true">✦</span> Hello, I’m</p>
-        <h1>{profile.name}<span>.</span></h1>
+        <h1>{first} <em>{last.join(' ')}</em><span>.</span></h1>
         <p className="role">Frontend Engineer <span>&amp;</span> UI/UX Designer</p>
         <div className="actions">
           <a href="#work">View my work <span>↓</span></a>

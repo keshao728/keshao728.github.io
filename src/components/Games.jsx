@@ -148,6 +148,7 @@ function Sweeper({active,relaxed,save,update,reactToGame}){
     },450)
   }
   const won=game.state==='won'
+  const remaining=cells.length-mines-game.open.size
   useRound(1,game,update,relaxed,reactToGame)
   useLayoutEffect(()=>{
     if(relaxed||!active||game.state!=='playing')return
@@ -202,7 +203,12 @@ function Sweeper({active,relaxed,save,update,reactToGame}){
       {done(game)?<><strong role="status">{won?'You cleared it!':'Boom!'}</strong><button onClick={reset}>Play again</button></>:
         <><button aria-pressed={!flag} onClick={()=>mark(false)}>Reveal</button><button aria-pressed={flag} onClick={()=>mark(true)}>⚑ Flag</button></>}
     </div>
-    <p role="status">{relaxed&&game.hint!=null&&game.flags.has(game.hint)?'Mine flagged for you! Keep going.':'Numbers count nearby mines. Hold or use Flag.'}</p>
+    <p role="status">{won
+      ?relaxed?'Try Classic to rank your time.':'Cleared in '+seconds+'s'
+      :game.state==='lost'?'Only completed Classic boards rank.'
+      :relaxed&&game.hint!=null&&game.flags.has(game.hint)?'Mine flagged for you! Keep going.'
+      :game.state==='ready'?(relaxed?'Reveal all safe tiles. No rankings.':'Reveal all '+remaining+' safe tiles to rank.')
+      :remaining+' safe '+(remaining===1?'tile':'tiles')+' left · Hold to flag'}</p>
   </div>
 }
 
@@ -379,12 +385,12 @@ export default function Games({isOpen,front,reactToGame}){
         <button aria-pressed={relaxed} onClick={()=>relax(true)}>Relaxed</button>
         <button aria-pressed={!relaxed} onClick={()=>relax(false)}>Classic</button>
       </div>
-      {relaxed?<p>Take your time. No game overs.</p>:
+      {relaxed?<p>Unranked · Play Classic to rank.</p>:
         <label>{import.meta.env.VITE_ARCADE_URL?'Public nickname':'Leaderboard name'} <input maxLength={10} placeholder="Player" value={player} onChange={e=>namePlayer(e.target.value.replace(/\p{C}/gu,''))}/></label>}
       <div className="cartridges">{names.map((name,i)=><button key={name} onClick={()=>select(i)}>
         <Cover snake={i===0}/>
         <b>{name}</b>
-        <small>{relaxed?(i?'Auto-flag mines':'Collect 10 apples'):(i?'Beat the clock':'Survive the walls')}</small>
+        <small>{relaxed?(i?'Auto-flag mines':'Collect 10 apples'):(i?'Fastest clear':'Survive the walls')}</small>
         <span>▶ {rounds[i+(relaxed?0:2)]?'Resume':'Play'}</span>
       </button>)}</div>
       <div className="arc-links">

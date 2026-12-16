@@ -1,0 +1,40 @@
+.pixel-cat:not([data-pose]) .runner,
+.pixel-cat[data-pose] :is(.sitting,span,.cat-zzz,.cat-stars){display:none}
+.pixel-cat[data-pose] svg.runner{overflow:visible;animation:none;transform:none}
+.runner .hunter{transform:translate(-3px,1px)}
+.runner .plume{transform-origin:25px 16px;animation:tail-flick .72s steps(5) infinite alternate}
+.runner .stride-body{transform-origin:16px 23px}
+.runner .front{transform-origin:10px 16px}
+.runner .back{transform-origin:23px 16px}
+.runner .caught{opacity:0}
+.cat-wand .feathers{transform-origin:13px 28px;animation:tail-flick .32s ease-in-out infinite alternate}
+.cat-wand{transform-origin:13px 36px;transition:rotate .16s ease-out}
+[data-pose=bat] .front:not(.far){animation:bat .27s steps(5)}
+[data-pose=bat] .hunter{animation:peek .27s steps(4)}
+@keyframes bat{40%{transform:rotate(116deg)}75%{transform:rotate(70deg)}}
+@keyframes peek{45%{transform:translate(-4px,-1px) rotate(-5deg)}}
+@keyframes tail-flick{from{transform:rotate(-27deg)}to{transform:rotate(19deg)}}
+
+/* The clock stays paused. Each frame samples a pose along the current stride. */
+[data-pose=run] .runner .leg{
+  animation:footfall 1s steps(10) var(--stride,0s) infinite paused;
+}
+[data-pose=run] .runner .back{animation-delay:calc(var(--stride,0s) - .5s)}
+[data-pose=run] .runner .front.far{animation-delay:calc(var(--stride,0s) - .15s)}
+[data-pose=run] .runner .back.far{animation-delay:calc(var(--stride,0s) - .65s)}
+@keyframes footfall{
+  0%,100%{transform:rotate(62deg)}
+  25%{transform:rotate(0)}
+  50%{transform:rotate(-58deg)}
+  75%{transform:translateY(-2px) rotate(-10deg) scaleY(.65)}
+}
+[data-pose=stalk] .stride-body{animation:wiggle .09s steps(2) infinite alternate}
+@keyframes wiggle{from{transform:translateX(-1px) scaleY(.82)}to{transform:translateX(1px) scaleY(.73)}}
+[data-pose=leap] .front{transform:rotate(79deg)}
+[data-pose=leap] .back{transform:rotate(-66deg)}
+[data-pose=leap] .stride-body{transform:scaleX(1.12) rotate(6deg)}
+[data-pose=swat] .front:not(.far){transform:rotate(106deg)}
+[data-pose=swat] .stride-body{animation:land .24s steps(5)}
+[data-pose=swat][data-caught] .caught{animation:little-heart .27s ease-out}
+@keyframes land{0%{transform:scale(1.1,.72)}60%{transform:scale(.98,1.08)}}
+@keyframes little-heart{from{opacity:1;transform:translateY(-1px)}to{opacity:0;transform:translateY(-10px)}}

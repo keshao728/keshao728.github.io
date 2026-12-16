@@ -23,7 +23,6 @@ main {position:relative;isolation:isolate;background:#0b0915}
 
 html {scroll-snap-type:y proximity}
 #home,#desktop{scroll-snap-align:start}
-main.flying #home .sky{mask-image:radial-gradient(ellipse at 24% 50%,black,transparent 70%)}
 main.flying #desktop{background:transparent;pointer-events:none}
 main.flying .screen{position:fixed;opacity:var(--reveal,0);transform:scale(var(--screen-scale,.76));clip-path:inset(var(--glass-y,0px) var(--glass-x,0px) round var(--curve,0px))}
 main.ready .screen{pointer-events:auto}
