@@ -95,18 +95,150 @@
   100%{transform:translate(4px,-12px)}
 }
 
-.sitting[data-purr]{overflow:visible}
-.sitting[data-purr] .cat-head{transform-origin:12px 15px;animation:nuzzle .68s steps(6) 2}
-.sitting[data-purr] .tail{animation-duration:.52s}
-.biscuits>path{animation:knead .52s steps(4) 2}
-.biscuits>path:nth-child(2){animation-delay:.26s}
 .love path{opacity:0;animation:pet-heart 1.05s steps(12) both}
 .love path:nth-child(2){animation-delay:.23s}
 .love path:last-child{animation-delay:.12s}
-@keyframes nuzzle{30%{transform:translateY(-1px) rotate(-10deg)}75%{transform:rotate(7deg)}}
-@keyframes knead{50%{transform:translateY(2px)}}
 @keyframes pet-heart{
   0%{transform:translateY(2px)}
   18%,65%{opacity:1}
   100%{transform:translate(var(--drift),-12px)}
 }
+
+.ear-left{transform-origin:7px 9px;animation:ear-flick 7s steps(3) infinite}
+.ear-right{transform-origin:17px 9px;animation:ear-flick 7s steps(3) .21s infinite;--flick:19deg}
+@keyframes ear-flick{
+  0%,44%,49%,52%,56%,100%{transform:rotate(0)}
+  46%,54%{transform:rotate(var(--flick,-19deg))}
+}
+.sitting:not([data-purr]) .rest-face{transform-origin:12px 11px;animation:slow-blink 6.7s steps(3) infinite}
+@keyframes slow-blink{0%,60%,65%,100%{transform:scaleY(1)}62%,63%{transform:scaleY(.25)}}
+[data-pose=stalk] .ear-left{transform:rotate(-17deg);animation:none}
+[data-pose=stalk] .ear-right{transform:rotate(17deg);animation:none}
+
+.headset{transform-origin:12px 10px}
+.listening .cup-light{animation:ear-light var(--beat) steps(3) infinite}
+@keyframes ear-light{0%,100%{fill:#aaffeb}50%{fill:#ff85ba}}
+.sitting .headset{animation:fit-headset .44s steps(6) both}
+@keyframes fit-headset{
+  0%{transform:translateY(-3px) rotate(-8deg)}
+  60%{transform:translateY(1px) rotate(4deg)}
+  100%{transform:none}
+}
+[data-pose=run] .headset{animation:cup-bounce 1s steps(8) var(--stride,0s) infinite paused}
+@keyframes cup-bounce{
+  0%,100%{transform:translateY(.5px) rotate(3deg)}
+  58%{transform:translateY(-1.4px) rotate(-4deg)}
+}
+[data-pose=leap] .headset{transform:translateY(-1px) rotate(-5deg)}
+[data-pose=swat] .headset{animation:cup-settle .31s steps(6)}
+@keyframes cup-settle{
+  0%{transform:translateY(-1px) rotate(-5deg)}
+  35%{transform:translateY(1px) rotate(10deg)}
+  72%{transform:rotate(-5deg)}
+}
+.cuddling .loose-cup{transform-origin:21px 9px;animation:cup-slip .65s .18s steps(6) both}
+@keyframes cup-slip{
+  0%{transform:none}
+  65%{transform:translate(2px,3px) rotate(-24deg)}
+  100%{transform:translate(1px,2px) rotate(-14deg)}
+}
+.pixel-cat[data-pose=hold] .cat-notes i{animation-duration:5s}
+.pixel-cat[data-pose=hold] .cat-notes i:not(:first-child){display:none}
+.pixel-cat[data-pose=hold] .cat-notes i:first-child{left:76%;font-size:16px}
+.cat-notes i,.snooze{scale:var(--facing,1) 1;transform-box:fill-box;transform-origin:center}
+.paw-trail{position:absolute;inset:0;pointer-events:none}
+.paw-trail svg{position:absolute;width:14px;left:-7px;top:-6px;color:#ffdeef;opacity:0;filter:drop-shadow(0 1px 1px #26133e)}
+
+/* Two presses per cycle. Shift onto the planted paw as the other curls up. */
+.pixel-cat .sitting{overflow:visible}
+.sitting .shoulders,.sitting .cat-head{transform-origin:12px 16px}
+.sitting .cat-head{transition:translate .2s}
+.sitting[data-purr] .tail{animation-duration:1.15s}
+.biscuits .foreleg{transform-origin:1.5px 22px;animation:biscuit-press 1.15s ease-in-out infinite}
+.biscuits>g:last-child .foreleg{animation-delay:-.575s;--curl:-1px}
+.sitting[data-purr]:not([data-app]) .shoulders{animation:biscuit-rock 1.15s ease-in-out infinite}
+.sitting[data-purr][data-app] .cat-head{animation:cat-rub 1.1s ease-in-out 2}
+@keyframes biscuit-press{
+  0%,50%,100%{transform:none}
+  21%{transform:translate(var(--curl,1px),-2px) scale(.94,.88)}
+  41%{transform:scale(1.19,.92)}
+}
+@keyframes biscuit-rock{
+  0%,50%,100%{transform:none}
+  23%{transform:translate(1px,.8px) rotate(4deg)}
+  73%{transform:translate(-1px,.8px) rotate(-4deg)}
+}
+@keyframes cat-rub{45%{transform:translateY(-1px) rotate(-8deg)}}
+
+/* About — a slow blink and a greeting. */
+.sitting[data-app=about] .shoulders{animation:cat-bow 2.2s ease-in-out}
+.sitting[data-app=about]:not([data-purr]) .rest-face{animation:cat-greet 2.2s,slow-blink 6.7s 2.2s steps(3) infinite}
+.hello-heart,.mail-heart{opacity:0;animation:cat-send-heart 1.5s .52s ease-out}
+@keyframes cat-bow{
+  18%{transform:translateY(-1px) rotate(-6deg)}
+  42%,56%{transform:translateY(1.4px) rotate(4deg)}
+  80%{transform:rotate(-3deg)}
+}
+@keyframes cat-greet{0%,22%,70%,100%{transform:none}37%,55%{transform:scaleY(.25)}}
+@keyframes cat-send-heart{
+  0%{transform:translate(1px,-1px)}
+  20%,60%{opacity:1}
+  100%{transform:translate(7px,-12px)}
+}
+
+/* Projects — follow a line across the screen. */
+.sitting[data-app=work] .shoulders{animation:cat-read 4.6s ease-in-out 2}
+.lens-glint{animation:lens-sweep 4.6s 2}
+@keyframes cat-read{
+  12%,42%{transform:translate(-1.5px,1px) rotate(-5deg)}
+  31%,66%{transform:translate(1px,.5px) rotate(4deg)}
+}
+@keyframes lens-sweep{
+  0%,14%,34%,100%{opacity:0}
+  15%{transform:none}
+  24%{opacity:1}
+  33%{transform:translateX(3px)}
+}
+
+/* Skills — two short typing bursts. */
+.typing-left,.typing-right{animation:cat-type 3.6s steps(3) 2}
+.typing-right{animation-delay:.16s}
+.code-line{animation:cat-code 3.6s steps(8) 2}
+@keyframes cat-type{
+  0%,10%,20%,30%,48%,58%,68%,100%{transform:none}
+  5%,15%,25%,53%,63%{transform:translateY(-1.6px)}
+}
+@keyframes cat-code{
+  0%{clip-path:inset(0 100% 0 0)}
+  32%,48%{clip-path:inset(0 45% 0 0)}
+  70%,100%{clip-path:inset(0)}
+}
+
+/* Contact — offer the envelope with both paws. */
+.letter{transform-origin:12px 20px;animation:cat-deliver 2.4s ease-in-out}
+.mail-heart{animation-delay:.8s}
+@keyframes cat-deliver{
+  18%{transform:rotate(-6deg)}
+  34%,64%{transform:translateY(-2px) rotate(4deg)}
+  82%{transform:translateY(-.5px)}
+}
+
+/* Games — rock the controller with the button presses. */
+.gamepad{transform-origin:12px 20px;animation:pad-steer 3.2s 2}
+.pad-left,.pad-right{animation:pad-press 3.2s steps(2) 2}
+.pad-right{animation-delay:.6s}
+@keyframes pad-steer{12%,48%{transform:rotate(-6deg)}31%,67%{transform:rotate(6deg)}}
+@keyframes pad-press{
+  0%,10%,20%,40%,50%,100%{transform:none}
+  5%,15%,45%{transform:translateY(1px)}
+}
+
+/* Music — let the record settle, then follow playback. */
+.vinyl{transform-origin:23px 18px;animation:record-in .65s ease-out}
+@keyframes record-in{from{transform:translateX(5px) rotate(75deg);opacity:0}}
+.listening .vinyl{animation:record-spin calc(var(--beat) * 4) steps(24) infinite}
+@keyframes record-spin{to{transform:rotate(360deg)}}
+.listening .sitting:not([data-purr]):is([data-app=music],:not([data-app])) .cat-head{animation:cat-groove var(--beat) ease-in-out infinite}
+.listening .front-paws>g:last-child .foreleg{animation:cat-tap var(--beat) ease-in-out infinite}
+@keyframes cat-groove{28%{transform:translateY(1px) rotate(-4deg)}75%{transform:rotate(2deg)}}
+@keyframes cat-tap{68%{transform:translateY(-1px)}}

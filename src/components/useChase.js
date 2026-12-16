@@ -22,6 +22,7 @@ export default function useChase(cat,wand,origin,stop){
     let tx=0,ty=0,dir=1,vx=0,vy=0,stride=0,frame,last=0
     let lastBatX=0,lastBatY=0,followUp
     const cord=toy?.querySelector('.cord'),lure=toy?.querySelector('.lure')
+    const prints=screen.querySelector('.paw-trail')?.children
     const facing=origin?.x<homeX?-1:1
     let anchorX=0,anchorY=0,swing=0,spin=0
     // The loose end trails the hand. Aim the cat at the feather, not the stick.
@@ -37,6 +38,16 @@ export default function useChase(cat,wand,origin,stop){
       ty=anchorY+y*54/48
     }
     let phase=playing?'stalk':'run',since=performance.now(),jump
+    function footprint(step){
+      const mark=prints[step%prints.length]
+      const angle=Math.atan2(vy,vx)
+      const side=(step%2?1:-1)*size*.085
+      const x=homeX+pos.x-Math.sin(angle)*side
+      const y=homeY+pos.y+Math.cos(angle)*side+size*.27
+      mark.style.transform='translate('+x+'px,'+y+'px) rotate('+(angle+Math.PI/2)+'rad)'
+      mark.getAnimations().forEach(animation=>animation.cancel())
+      mark.animate([{opacity:0},{opacity:.65,offset:.18},{opacity:0}],{duration:470})
+    }
     function pose(next,now){
       const followCatch=phase==='swat'&&next==='watch'&&pet.hasAttribute('data-caught')
       phase=next
@@ -137,7 +148,9 @@ export default function useChase(cat,wand,origin,stop){
         pos.x=clamp(pos.x+vx*dt,size*.55-homeX,width-size*.55-homeX)
         pos.y=clamp(pos.y+vy*dt,80-homeY,height-100-homeY)
         // One stride per body length, including on slower displays.
+        const step=Math.floor(stride*2)
         stride+=travel/(size*1.18)
+        if(prints&&step!==Math.floor(stride*2))footprint(step)
         pet.style.setProperty('--stride',-(stride%1)+'s')
         lift=size*.055*(1-Math.cos(stride*Math.PI*2))
         if(!playing&&travel===distance)pos.x=pos.y=0
@@ -145,8 +158,10 @@ export default function useChase(cat,wand,origin,stop){
       if(!playing&&!pos.x&&!pos.y){
         delete pet.dataset.pose
         pet.style.transform=''
+        pet.style.removeProperty('--facing')
         return
       }
+      pet.style.setProperty('--facing',dir)
       pet.style.transform='translate('+Math.round(pos.x)+'px,'+Math.round(pos.y-lift)+'px) scaleX('+dir+')'
       if(!reduced)request()
     }

@@ -82,7 +82,7 @@
 .screen:has(.cat-wand) :is(.radio-offer,.sticky-note,.cat-zzz){visibility:hidden}
 .pixel-cat svg{display:block;width:100%}
 .pixel-cat .tail{transform-origin:21px 21px;animation:wag 2s steps(5) infinite}
-.pixel-cat:hover svg{transform:translateY(-4px)}
+.pixel-cat:hover .sitting:not([data-purr]) .cat-head{translate:0 -1px}
 .pixel-cat span{position:absolute;bottom:102%;left:40%;color:#ffb2da;font:bold 19px monospace;white-space:nowrap;opacity:0;animation:meow 1.6s ease-out}
 @keyframes wag{50%{transform:rotate(-26deg)}}
 @keyframes meow{0%{opacity:0}15%,70%{opacity:1}100%{opacity:0;transform:translateY(-22px)}}
@@ -156,14 +156,12 @@
 .now-tune button:hover{background:#ffffff12;border-radius:7px}
 @media(max-width:650px){.now-tune span{display:none}.now-tune button{min-width:32px;padding:0 5px;font-size:16px}}
 @media(max-width:400px){.os-menu:has(.now-tune) time{display:none}}
-.pixel-cat.listening svg{animation:cat-beat var(--beat) steps(2,end) infinite;transform-origin:50% 95%}
 .cat-notes{position:absolute;inset:0;pointer-events:none;color:#98ffeb;text-shadow:2px 2px #251746;font:bold 20px monospace}
 .cat-notes i{position:absolute;top:18%;left:-12%;font-style:normal;animation:cat-note 2.5s ease-out infinite}
 .cat-notes i:nth-child(2){left:72%;color:#ffd78a;animation-delay:-.85s}
 .cat-notes i:nth-child(3){left:25%;color:#ffaad5;animation-delay:-1.65s}
-@keyframes cat-beat{50%{transform:scaleY(.95) rotate(-2deg)}}
 @keyframes cat-note{0%{opacity:0}20%,65%{opacity:1}100%{opacity:0;transform:translate(12px,-55px) rotate(18deg)}}
-@media(prefers-reduced-motion:reduce){.pixel-cat.listening svg,.cat-notes i{animation:none}.cat-notes i{top:-36%}}
+@media(prefers-reduced-motion:reduce){.cat-notes i{animation:none}.cat-notes i{top:-36%}}
 .radio-offer{position:absolute;right:2%;bottom:calc(var(--cat-bottom) + var(--cat-size)*.75 + 20px);padding:13px 15px;background:#221837f5;border:2px solid #d2bbff;border-radius:14px;box-shadow:3px 5px #140a3166;font:600 14px monospace;color:#fff1ff}
 .radio-offer:after{content:"";position:absolute;right:29%;bottom:-9px;width:16px;height:16px;background:#221837;transform:rotate(45deg);border:solid #d2bbff;border-width:0 2px 2px 0}
 .radio-offer strong{color:#ffdb9f}
@@ -176,16 +174,12 @@
 .cat-zzz{font-size:14px;color:#e3ceff;animation:cat-doze 3s ease-in-out infinite}
 .pixel-cat[data-mood=nap] .tail{animation-duration:6s}
 .pixel-cat[data-mood=games] .tail{animation-duration:1s}
-.pixel-cat[data-mood=cheer] svg{animation:cat-hop .5s steps(4) 3}
-.pixel-cat[data-mood=oops] svg{animation:cat-tilt .75s steps(3) 2}
-.cat-paw{transform-origin:10px 16px;animation:cat-wave 1.85s .15s steps(8) both}
-.pixel-cat[data-mood=about] .sitting:not([data-purr]) .cat-head{transform-origin:12px 15px;animation:hello-tilt 1.85s .15s steps(6) both}
-@keyframes cat-wave{0%,100%{transform:rotate(0)}20%,48%,76%{transform:rotate(107deg)}34%,62%{transform:rotate(73deg)}}
-@keyframes hello-tilt{25%,70%{transform:rotate(7deg) translateY(-1px)}}
+.pixel-cat[data-mood=cheer] .sitting{animation:cat-hop .48s steps(7) 2}
+.pixel-cat[data-mood=oops] .sitting{animation:cat-tilt .85s steps(8);transform-origin:50% 95%}
 @keyframes cat-hop{50%{transform:translateY(-9px)}}
 @keyframes cat-tilt{50%{transform:rotate(-9deg)}}
 @keyframes cat-doze{50%{transform:translateY(-8px);opacity:.4}}
-@media(prefers-reduced-motion:reduce){.pixel-cat[data-mood] svg,.pixel-cat .tail,.cat-paw,.cat-zzz{animation:none}}
+@media(prefers-reduced-motion:reduce){.pixel-cat[data-mood] svg,.pixel-cat .tail,.cat-zzz{animation:none}}
 .radio-offer{right:calc(var(--cat-right) - 16px)}
 .radio-offer:after{right:calc(var(--cat-size)*.6 + 8px)}
 @media(max-height:500px){.radio-offer{bottom:90px;right:4%}.radio-offer:after{display:none}}
