@@ -44,6 +44,7 @@ main .journey{display:none}
 .profile-content p a:hover{text-decoration:underline}
 .id-panel,.toolkit aside{border-right:1px solid #ffffff1f;background:radial-gradient(ellipse at center,rgb(var(--light)/.11),transparent 70%),#1a142c}
 .id-panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:42px;background:radial-gradient(#c6adff22 1px,transparent 1px) center/17px 17px,radial-gradient(circle at center,#3c2957,#201733 72%)}
+.read-bio{display:none}
 .id-panel .object-view{margin:0;max-width:350px}
 .id-panel nav,.profile-links{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
 .id-panel nav a,.profile-links a{font:500 13px 'JetBrains Mono',monospace;display:flex;align-items:center;gap:7px;padding:9px;color:#e1d2fb;border-radius:8px}
@@ -106,10 +107,16 @@ main .journey{display:none}
   .profile-app,.toolkit{display:flex;flex-direction:column}
   .id-panel,.toolkit aside{border-right:none;border-bottom:1px solid #ffffff21}
   .id-panel{flex-direction:column;gap:8px;padding:0 8px 12px}
-  .id-panel .object-view{max-width:320px;width:100%;margin:0}
-  .id-panel nav{justify-content:center;gap:12px}
-  .id-panel .badge span{color:#e5d8ff;bottom:0}
-  .id-panel nav a{font-size:12px}
+  .id-panel .object-view{max-width:clamp(175px,28dvh,240px);width:100%;margin:0;transition:max-width .32s ease}
+  .id-panel[data-back] .object-view{max-width:320px}
+  .profile-content .app-caption{display:none}
+  .profile-content h2{margin-top:0}
+  .profile-content p{margin:12px 0}
+  .id-panel nav{justify-content:center;gap:clamp(3px,2cqw,12px)}
+  .read-bio{display:block;color:#a4f1de;border-radius:7px;background:#a4f1de12;padding:8px;font:600 12px 'JetBrains Mono',monospace}
+  .read-bio:hover{background:#a4f1de25}
+  .window-body .id-panel .badge span{color:#e5d8ff;bottom:-5px}
+  .id-panel nav a{font-size:12px;padding-inline:4px}
   .profile-content,.toolkit-detail{padding:20px;margin:0}
   .profile-content p,.toolkit-detail p{font-size:13px}
   .profile-links a{padding:8px;gap:4px;font-size:11px}

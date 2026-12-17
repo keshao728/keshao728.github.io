@@ -33,7 +33,7 @@ function Cover({snake}){
 function useResult(index,game,relaxed,save,seconds){
   const saved=useRef(false)
   const score=classicResult(index,game,relaxed,seconds)
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     if(score!==null&&!saved.current)save(score)
     saved.current=score!==null
   },[score,save])
@@ -49,8 +49,8 @@ function useRound(index,game,update,relaxed,reactToGame){
   },[index,state,reactToGame])
 }
 
-function Snake({active,record,save,relaxed,update,reactToGame}){
-  const [game,set]=useState(newSnake)
+function Snake({active,record,save,relaxed,update,reactToGame,replay,checking}){
+  const [game,set]=useState(()=>replay?{...newSnake(),state:'playing'}:newSnake())
   const turns=useRef([])
   const touch=useRef(null)
   const score=game.score
@@ -118,11 +118,11 @@ function Snake({active,record,save,relaxed,update,reactToGame}){
       {Object.keys(moves).map((dir,i)=><button key={dir} aria-label={'Move '+dir} onClick={()=>turn(moves[dir])}>{['↑','→','↓','←'][i]}</button>)}
       <button onClick={toggle}>{playing?'Pause':done(game)?'Retry':game.state==='paused'?'Resume':'Start'}</button>
     </div>
-    <p>Arrows, WASD or swipe. {relaxed?'Wrap around the edges.':'Avoid walls and your tail.'}</p>
+    <p>{checking?'Checking your rank…':<>Arrows, WASD or swipe. {relaxed?'Wrap around the edges.':'Avoid walls and your tail.'}</>}</p>
   </div>
 }
 
-function Sweeper({active,relaxed,save,update,reactToGame}){
+function Sweeper({active,relaxed,save,update,reactToGame,checking}){
   const [game,set]=useState(newField)
   const [flag,mark]=useState(false)
   const [seconds,tick]=useState(0)
@@ -203,7 +203,7 @@ function Sweeper({active,relaxed,save,update,reactToGame}){
       {done(game)?<><strong role="status">{won?'You cleared it!':'Boom!'}</strong><button onClick={reset}>Play again</button></>:
         <><button aria-pressed={!flag} onClick={()=>mark(false)}>Reveal</button><button aria-pressed={flag} onClick={()=>mark(true)}>⚑ Flag</button></>}
     </div>
-    <p role="status">{won
+    <p role="status">{checking?'Checking your rank…':won
       ?relaxed?'Try Classic to rank your time.':'Cleared in '+seconds+'s'
       :game.state==='lost'?'Only completed Classic boards rank.'
       :relaxed&&game.hint!=null&&game.flags.has(game.hint)?'Mine flagged for you! Keep going.'
@@ -228,13 +228,20 @@ function Leaderboard({records:local,initial,play,recent}){
   const [index,choose]=useState(initial)
   const [personal,showMine]=useState(false)
   const global=status==='global'
-  const list=(global&&!personal?records:local)[index]
+  const list=status==='loading'?[]:(global&&!personal?records:local)[index]
   const format=n=>index?n+'s':n+' '+(n===1?'apple':'apples')
   const best=local[index][0]
   const panel=useRef(null)
-  const position=recent?.game===index&&(!global||!personal)?recent.rank-1:-1
-  const highlight=list.findIndex((row,i)=>i===position&&row.score===recent?.score&&row.name===recent?.name)
-  useEffect(()=>{
+  const run=recent?.game===index?recent:null
+  // Identical nicknames and scores are possible. Prefer the rank returned
+  // for this run, or follow it if a single matching row moved while saving.
+  const matchesRun=row=>!!run&&row?.score===run.score&&row.name===run.name
+  const expected=run?run.rank-1:-1
+  const highlight=matchesRun(list[expected])?expected:
+    list.filter(matchesRun).length===1?list.findIndex(matchesRun):-1
+  const improved=run?.previous!=null&&(index?run.score<run.previous:run.score>run.previous)
+  const celebration=improved?'New personal best!':index?'Congrats, board cleared!':'Congrats, nice run!'
+  useLayoutEffect(()=>{
     const node=panel.current
     if(!node)return
     const row=node.children[highlight]
@@ -242,13 +249,13 @@ function Leaderboard({records:local,initial,play,recent}){
   },[highlight,index,personal,status])
   const count=players[index]
   const audience={
-    loading:'Loading global scores…',
+    loading:'Classic · '+names[index],
     global:count.toLocaleString()+(count===1?' player':' players')+' worldwide · both modes',
     local:'Local preview · practice only',
     offline:'Global scores unavailable'
   }
-  return <div className="leaderboard">
-    <h2>Classic leaderboard</h2>
+  return <div className="leaderboard" data-celebrate={!!run||undefined}>
+    <h2 aria-live="polite">{run?celebration:'Classic leaderboard'}</h2>
     <div className="difficulty">
       {names.map((name,i)=><button key={name} aria-pressed={index===i} onClick={()=>choose(i)}>{name}</button>)}
     </div>
@@ -256,12 +263,15 @@ function Leaderboard({records:local,initial,play,recent}){
       <div className="rank-banner">
         <Cover snake={!index}/>
         <div>
-          <b>{best?'Your best · '+format(best.score):index?'Fastest clear':'Most apples'}</b>
+          <b>{run?format(run.score):best?'Your best · '+format(best.score):index?'Fastest clear':'Most apples'}</b>
+          {improved&&<p>Previous best · {format(run.previous)}</p>}
           <p>{audience[status]}</p>
         </div>
       </div>
       <div className="rank-tools">
-        <strong role="status">{status==='loading'?'Loading…':global&&!personal?'Global top 20':'My top 20'}</strong>
+        <strong role="status">{status==='loading'||(global&&!personal)?'Global top 20':'My top 20'}
+          {highlight>=0&&<span className="your-rank"> · You’re #{highlight+1}</span>}
+        </strong>
         {global&&<button onClick={()=>showMine(!personal)}>{personal?'Global scores':'My runs'} ⇄</button>}
       </div>
       {list.length?<ol ref={panel} key={index+'-'+personal} aria-label={names[index]+' scores'}>
@@ -270,7 +280,7 @@ function Leaderboard({records:local,initial,play,recent}){
         </li>)}
       </ol>:<p className="empty-ranks">{status==='loading'?'Checking scores…':index?'Clear the board in Classic to rank.':'Collect an apple in Classic to rank.'}</p>}
     </section>
-    <button className="rank-play" onClick={()=>play(index)}>▶ {names[index]} · Classic</button>
+    <button className="rank-play" onClick={()=>play(index)}>▶ {run?'Play again':names[index]+' · Classic'}</button>
     <p>{status==='local'?<>Practice scores stay here. <a className="live-arcade" href="https://kellyshao.com/#games" target="_blank" rel="noreferrer">Play on the live site ↗</a></>:
       status==='offline'?'Showing your saved runs. Reopen to reconnect.':
       global?(personal?'Your best runs on this device.':'One best per browser. Nicknames are public.'):null}</p>
@@ -316,9 +326,9 @@ export default function Games({isOpen,front,reactToGame}){
     track(old=>Boolean(old[index])===playing?old:{...old,[index]:playing})
   },[])
   const pane=useRef(null)
-  useEffect(()=>{
+  useLayoutEffect(()=>{
     if(pane.current)pane.current.parentElement.scrollTop=0
-  },[selected])
+  },[selected,result?.rank])
   const [records,setRecords]=useState(readRecords)
   const [visible,show]=useState(true)
   useEffect(()=>{
@@ -331,6 +341,7 @@ export default function Games({isOpen,front,reactToGame}){
   },[front])
   useEffect(()=>{
     if(!isOpen){
+      highlight(null)
       pendingResult.current=null
       setResult(null)
       select(null)
@@ -357,12 +368,12 @@ export default function Games({isOpen,front,reactToGame}){
   function finish(run,nickname){
     const {game,score,rank}=run
     const entry={name:nickname||'Player',score}
-    if(nickname)namePlayer(nickname)
+    if(rank)namePlayer(entry.name)
     storeRun(game,entry)
     register(game,entry)
     pendingResult.current=null
     setResult(null)
-    if(rank)openBoard(game,{game,rank,...entry})
+    if(rank)openBoard(game,{game,rank,previous:records[game][0]?.score,...entry})
   }
   async function save(game,score){
     if(!validScore(game,score))return
@@ -376,10 +387,11 @@ export default function Games({isOpen,front,reactToGame}){
     if(place.rank&&!nickname)setResult({...run,...place})
     else finish({...run,...place},nickname)
   }
+  const checking=!!result&&!result.rank
   if(!isOpen)return null
   return <section ref={pane} id="games" className="arcade">
-    {result?(result.rank?<NameEntry result={result} onSave={name=>finish(result,name)}/>:
-      <p role="status">Checking your score…</p>):selected==null?<div className="game-shelf">
+    {checking&&<span className="sr-only" role="status">Checking your rank…</span>}
+    {result?.rank?<NameEntry result={result} onSave={name=>finish(result,name)}/>:selected==null?<div className="game-shelf">
       <h2>Kelly’s Arcade</h2>
       <div className="difficulty">
         <button aria-pressed={relaxed} onClick={()=>relax(true)}>Relaxed</button>
@@ -387,7 +399,7 @@ export default function Games({isOpen,front,reactToGame}){
       </div>
       {relaxed?<p>Unranked · Play Classic to rank.</p>:
         <label>{import.meta.env.VITE_ARCADE_URL?'Public nickname':'Leaderboard name'} <input maxLength={10} placeholder="Player" value={player} onChange={e=>namePlayer(e.target.value.replace(/\p{C}/gu,''))}/></label>}
-      <div className="cartridges">{names.map((name,i)=><button key={name} onClick={()=>select(i)}>
+      <div className="cartridges">{names.map((name,i)=><button key={name} onClick={()=>{highlight(null);select(i)}}>
         <Cover snake={i===0}/>
         <b>{name}</b>
         <small>{relaxed?(i?'Auto-flag mines':'Collect 10 apples'):(i?'Fastest clear':'Survive the walls')}</small>
@@ -397,7 +409,7 @@ export default function Games({isOpen,front,reactToGame}){
         <button onClick={()=>openBoard(ranking)}>🏆 Leaderboard</button>
         <a href="#music">♫ Lo-fi player</a>
       </div>
-    </div>:<div className="game-path"><button onClick={()=>select(null)}>← Games</button>
+    </div>:<div className="game-path" inert={checking?'':undefined}><button onClick={()=>select(null)}>← Games</button>
       {selected!==2&&<><b>{names[selected]} · {relaxed?'Relaxed':'Classic'}</b>
         <button aria-label="View leaderboard" title="Leaderboard" onClick={()=>openBoard(selected)}>🏆</button></>}</div>}
     {selected===2&&<Leaderboard records={records} initial={ranking} recent={recent} play={i=>{relax(false);select(i)}}/>}
@@ -405,8 +417,8 @@ export default function Games({isOpen,front,reactToGame}){
       const i=index%2
       const current=selected===i&&relaxed===(index<2)
       if(!current&&!rounds[index])return null
-      return <div key={index} hidden={!current||!!result}>
-        <Game reactToGame={reactToGame} update={updateRound} active={front&&visible&&current&&!result} relaxed={index<2} record={records[i][0]?.score} save={value=>save(i,value)}/>
+      return <div key={index} hidden={!current||!!result?.rank} inert={current&&checking?'':undefined}>
+        <Game checking={current&&checking} replay={current&&index===2&&recent?.game===0} reactToGame={reactToGame} update={updateRound} active={front&&visible&&current&&!result} relaxed={index<2} record={records[i][0]?.score} save={value=>save(i,value)}/>
       </div>
     })}
   </section>

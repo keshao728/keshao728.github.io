@@ -127,3 +127,19 @@
   .score-entry{gap:6px;padding-block:0}
   .score-entry svg{width:98px}
 }
+.leaderboard[data-celebrate] h2{color:#ffe39e;animation:rank-arrive .35s ease-out}
+.leaderboard[data-celebrate] .rank-banner b{font-size:clamp(17px,5cqw,22px)}
+.rank-tools .your-rank{color:var(--accent);white-space:nowrap}
+.leaderboard[data-celebrate] .rank-play{background:#9df6cf;box-shadow:0 3px #357361;min-height:44px}
+.leaderboard[data-celebrate] .rank-play:hover{background:#befde0}
+@keyframes rank-arrive{from{transform:translateY(5px) scale(.96)}to{transform:none}}
+@media(max-height:710px){
+  .arcade:has(.leaderboard){padding-top:6px}
+  .arcade:has(.leaderboard) .game-path{top:-6px;padding-block:0}
+  .leaderboard h2{margin-top:6px}
+  .leaderboard .difficulty{margin:6px auto}
+  .rank-banner,.rank-tools{padding-block:6px}
+  .rank-tools{min-height:35px}
+  .rank-panel ol{max-height:80px}
+  .rank-play{margin-top:9px}
+}
