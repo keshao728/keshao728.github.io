@@ -270,7 +270,7 @@
 .listening .cat-vinyl{animation:record-spin calc(var(--beat) * 4) steps(24) infinite}
 @keyframes record-spin{to{transform:rotate(360deg)}}
 .listening .sitting:not([data-purr]):is([data-app=music],:not([data-app])) .cat-head{animation:cat-groove var(--beat) ease-in-out infinite}
-.listening .front-paws>g:last-child .foreleg{animation:cat-tap var(--beat) ease-in-out infinite}
+.listening .sitting:not([data-idle]) .front-paws>g:last-child .foreleg{animation:cat-tap var(--beat) ease-in-out infinite}
 @keyframes cat-groove{28%{transform:translateY(1px) rotate(-4deg)}75%{transform:rotate(2deg)}}
 @keyframes cat-tap{68%{transform:translateY(-1px)}}
 .sitting .shoulders{transition:translate .22s,rotate .25s}
@@ -307,3 +307,64 @@
   23%,55%{transform:translateX(2px) rotate(12deg)}
   70%{transform:rotate(-4deg)}
 }
+.pixel-cat:has(.cat-firefly){z-index:11}
+.sitting[data-app=about] .front-paws>g:first-child .foreleg{
+  transform-origin:1.5px 16px;animation:hello-paw 2.8s .28s ease-in-out
+}
+@keyframes hello-paw{
+  18%,46%{transform:rotate(56deg)}
+  30%{transform:rotate(76deg)}
+  62%,100%{transform:none}
+}
+/* The firefly pauses beside the paw before darting out of reach. */
+.sitting[data-idle] :is(.cat-firefly,.cat-dream-fish){pointer-events:none;opacity:0}
+.cat-firefly{animation:catch-light 4.2s ease-in-out}
+.fly-wings{animation:fly-wings .13s steps(2) infinite alternate}
+@keyframes fly-wings{to{transform:scaleY(.35)}}
+@keyframes catch-light{
+  0%{opacity:0;transform:translate(-17px,14px)}
+  12%{opacity:1;transform:translate(-9px,6px)}
+  26%{transform:translate(-2px,10px)}
+  38%{transform:translate(1px,16px)}
+  45%{transform:translate(-6px,8px)}
+  57%{transform:translate(-3px,6px)}
+  69%{transform:translate(2px,15px)}
+  76%{opacity:1;transform:translate(1px,14px)}
+  88%{opacity:1;transform:translate(-9px,7px)}
+  100%{opacity:0;transform:translate(-17px,1px)}
+}
+.sitting[data-idle=firefly] .shoulders{animation:follow-light 4.2s ease-in-out}
+@keyframes follow-light{
+  16%,56%,92%{transform:translate(-1.4px,-.7px) rotate(-9deg)}
+  37%,72%{transform:translate(-1px,1px) rotate(-2deg)}
+}
+.sitting[data-idle=firefly] .front-paws>g:first-child .foreleg{
+  transform-origin:1.5px 16px;animation:catch-paw 4.2s ease-in-out
+}
+@keyframes catch-paw{
+  15%,50%,83%{transform:none}
+  30%,61%{transform:rotate(30deg)}
+  41%,73%{transform:translateX(-1px) rotate(100deg) scaleY(1.18)}
+  46%,77%{transform:rotate(65deg)}
+}
+.sitting[data-idle=stretch] .shoulders{animation:stretch-neck 4.2s ease-in-out}
+.sitting[data-idle=stretch] .foreleg{transform-origin:1.5px 16px;animation:stretch-toes 3.7s ease-in-out}
+.sitting[data-idle=stretch] .front-paws>g:last-child .foreleg{animation-delay:.28s}
+@keyframes stretch-neck{
+  14%{transform:translateY(-1px)}
+  42%,58%{transform:translate(-2px,2.5px) rotate(-5deg)}
+  80%{transform:translateY(-1px) rotate(5deg)}
+}
+@keyframes stretch-toes{
+  42%,62%{transform:translate(-1px,1.3px) rotate(48deg) scaleY(1.28)}
+}
+.cat-dream-fish{translate:27px 4px;animation:fish-bubble 4.2s ease-in-out}
+@keyframes fish-bubble{
+  0%{transform:translate(3px,7px) scale(.2)}
+  22%,75%{opacity:1;transform:translate(-3px,5px)}
+  48%{transform:translate(-4px,3px) rotate(-9deg)}
+  100%{transform:translate(-6px,1px) scale(.75)}
+}
+.sitting[data-idle=dream] .shoulders{animation:cat-breathe 2.1s ease-in-out 2}
+.sitting[data-idle=dream] .front-paws>g:first-child .foreleg{animation:dream-twitch 1.4s steps(3) 2}
+@keyframes dream-twitch{24%,44%{transform:translateY(-1px)}34%,55%{transform:none}}

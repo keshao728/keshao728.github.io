@@ -1,3 +1,4 @@
+import {useIdleCat} from './useCatActivity'
 import useChase from './useChase'
 import './chase.css'
 import {useCallback,useEffect,useRef,useState} from 'react'
@@ -156,7 +157,7 @@ function useCuriosity(cat,awake){
       pet.style.setProperty('--peek-x',dx*scale*1.3+'px')
       pet.style.setProperty('--peek-y',dy*scale+'px')
       pet.style.setProperty('--peek-tilt',dx*scale*7+'deg')
-      pet.dataset.curious=''
+      if(!pet.hasAttribute('data-curious'))pet.dataset.curious=''
       clearTimeout(timer)
       timer=setTimeout(relax,1650)
     }
@@ -206,20 +207,21 @@ export default function DesktopCat({active,night,tune,reaction}){
   },[pets,purring])
   const happy=purring&&!playing
   const startled=happy&&tickled&&!active
-  const grooming=happy&&!tickled&&!active&&pets%3===2
-  const affection=startled?'tickle':grooming?'wash':happy?'knead':undefined
   const mood=active==='games'?reaction?.mood||'games':
     active&&active!=='music'?active:tune?.audible?'music':night||tune?'nap':'idle'
+  const idle=useIdleCat(cat,!active&&!playing&&!happy,mood)
+  const grooming=idle==='wash'||(happy&&!tickled&&!active&&pets%3===2)
+  const affection=startled?'tickle':grooming?'wash':happy?'knead':undefined
   useCuriosity(cat,!playing&&!active&&!happy&&mood==='idle')
   return <>
   <button ref={cat} className={'pixel-cat'+(tune?.audible?' listening':'')} data-playing={playing||undefined} data-mood={playing?'cheer':mood} style={{'--beat':60/(tune?.bpm||74)+'s'}} aria-label="Pet the desktop cat" onClick={petCat}>
     {happy&&!grooming&&(startled||active||pets%3!==0)&&<span key={pets}>{startled?'mrrp?!':(responses[mood]||responses.idle)[(pets-1)%2]}</span>}
-    {mood==='nap'&&!happy&&<i className="cat-zzz" aria-hidden="true">z Z</i>}
+    {mood==='nap'&&!happy&&!idle&&<i className="cat-zzz" aria-hidden="true">z Z</i>}
     {mood==='cheer'&&<i className="cat-stars" aria-hidden="true">✦ ★ ✦</i>}
     {tune?.audible&&<div className="cat-notes" aria-hidden="true"><i>♪</i><i>♫</i><i>♪</i></div>}
     <RunningCat tune={tune}/>
     <CuddlingCat tune={tune}/>
-    <svg className="sitting" data-app={active} data-purr={affection} viewBox="0 0 32 24" shapeRendering="crispEdges" aria-hidden="true">
+    <svg className="sitting" data-app={active} data-idle={idle} data-purr={affection} viewBox="0 0 32 24" shapeRendering="crispEdges" aria-hidden="true">
       <path fill="#171233" d="M2 22h28v2H2z"/>
       <path className="tail" fill="#e3c5ff" d="M20 20h6v-2h2v-5h-2v-2h4v2h1v6h-2v2h-2v1h-7z"/>
       <path fill="#c89ce9" d="M8 12h12v2h2v2h2v6H7V12z"/>
@@ -229,10 +231,15 @@ export default function DesktopCat({active,night,tune,reaction}){
         <g className="cat-head">
           <CatHead/>
           {grooming&&<path className="lick" fill="#ff83a6" d="M10 13h2v3h-2z"/>}
-          <path className="rest-face" fill="#271838" d={startled?faces.idle:happy?faces.nap:faces[mood]||faces.idle}/>
+          <path className="rest-face" fill="#271838" d={startled?faces.idle:happy||grooming||idle==='stretch'?faces.nap:faces[mood]||faces.idle}/>
           {mood==='work'&&<path fill="#432f67" fillRule="evenodd" d="M5 8h6v5H5zm1 1v3h4V9zm7-1h6v5h-6zm1 1v3h4V9zm-3 0h2v1h-2z"/>}
           {mood==='work'&&<path className="lens-glint" fill="white" d="M6 9h1v2H6zm8 0h1v2h-1z"/>}
           {tune&&<Headphones/>}
+          {active==='about'&&<g className="cat-bowtie">
+            <path fill="#c54879" d="M8 15h2v1h4v-1h2v4h-2v-1h-4v1H8z"/>
+            <path fill="#ff8cbb" d="M8 15h2v1h4v-1h2v3h-2v-1h-4v1H8z"/>
+            <path fill="#ffdf88" d="M11 16h2v2h-2z"/>
+          </g>}
         </g>
       </g>
       {(!active||['about','work','music'].includes(active))&&<g className={affection==='knead'&&!active?'biscuits':'front-paws'}>
@@ -242,6 +249,16 @@ export default function DesktopCat({active,night,tune,reaction}){
             <path fill="#fff3ee" d="M0 19h3v1h1v2h-5v-2h1z"/>
           </g>
         </g>)}
+      </g>}
+      {idle==='firefly'&&<g className="cat-firefly">
+        <circle r="3.5" fill="#fff786" opacity=".2"/>
+        <path className="fly-wings" fill="#bffbff" d="M-3-2h2v1h2v-1h2v2h-6z"/>
+        <path fill="#fff68c" d="M-1-1h2v2h-2z"/>
+      </g>}
+      {idle==='dream'&&<g className="cat-dream-fish">
+        <path fill="#fff0ff" d="M2 5h1v1H2zM0 2h2v2H0zM-9-7H2v1h2v6H2v1H-9V0h-2v-6h2z"/>
+        <path fill="#fa82a3" d="M-9-5l3 2v-1h2v-1h4v1h1v2H0v1h-4v-1h-2v-1l-3 2z"/>
+        <path fill="#522848" d="M-2-4h1v1h-1z"/>
       </g>}
       {startled&&<path key={pets} className="surprise" fill="#ffdc73" d="M23 0h2v5h-2zm0 6h2v2h-2z"/>}
       {happy&&!startled&&!active&&pets%3===0&&<g key={pets} className="love">

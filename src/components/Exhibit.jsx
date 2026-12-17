@@ -17,6 +17,9 @@ export default function Exhibit({kind,value,action,label,hint}){
   }
   return <button className={'exhibit '+kind} onClick={action} disabled={!action} type="button" aria-label={label}>
     <canvas aria-hidden="true"/>
-    {hint&&<span>{hint} <b>↻</b></span>}
+    {hint&&<span>{hint} {kind==='badge'?
+      <svg className="flip-arrow" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M20 11a8 8 0 1 0-2 6.4M20 5v6h-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"/>
+      </svg>:<b>↻</b>}</span>}
   </button>
 }
